@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Director Craft
@@ -22,11 +22,10 @@ Design FlowWall productions like a director building a visual pipeline, not a pr
   - Upscaling, code animation, timeline edits, or local/canvas assembly -> hand off to `flowwall-hybrid-finishing`.
   - Multi-SKU / CSV batch replication -> hand off to `flowwall-batch-factory`.
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. **Always query live platform truth**: Never guess active models, control options, reference limits, or credit costs from memory. Query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills`, `get_skill`, and `estimate_run_cost` at runtime.
-2. **Pull model-specific prompt skills dynamically**: Before writing final generation prompts for a target model family, call `list_skills(category="model")` and `get_skill` for the matching `system:*` prompt specification, and call `get_recipe` for non-trivial graph topologies (loops, multi-shot films, draft-to-final, overlays).
-3. **Update notice check**: If any FlowWall MCP response reports a `recommended_skills_version` or `latest_skills_version` higher than this skill's `metadata.version` (`0.1.0`), finish your current response cleanly and tell the user an official skill update is available, asking before running `npx skills update`, `gh skill update`, or `/plugin marketplace update flowwallai`.
+1. Always query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills(category="model")` + `get_skill("system:...")`, and `estimate_run_cost` at runtime instead of relying on memory.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
 
 ---
 
@@ -67,8 +66,7 @@ In a visual workflow canvas, consistency comes from **graph topology**, not repe
 
 When upstream images, frames, or reference videos are wired into a node, they already supply visual appearance. Repeating what the image already shows bloats tokens and fights the reference weights.
 
-- **Bind Every Reference Explicitly by `@name`**: Check `prompt_bindings` from `get_canvas` or `inspect_nodes` (or read back final `nodes[].name` from `add_nodes`). Assign each `@name` its role in 2–5 words (for example: `@style-anchor` for visual style, `@hero` for the character, `@hero-jacket` for wardrobe).
-- **Never Use Positional References**: Ban `"reference image 1"`, `"the first image"`, `"参考图1"`. Positional text breaks silently whenever edges change.
+- **Bind Every Reference Explicitly by `@name`**: Check `prompt_bindings` from `get_canvas`/`inspect_nodes` (or `nodes[].name` from `add_nodes`) and assign each `@name`'s role in 2–5 words (e.g., `@style-anchor` for visual style, `@hero` for character); follow `@name` naming hygiene in `flowwall-canvas-architect`.
 - **Describe Only Delta, Motion, Camera & Audio**:
   - **Do write**: Subject movement trajectory, expression shift, interaction with props, camera move (dolly in, gentle orbit, handheld push), lighting transition, and ambient sound/dialogue cue.
   - **Do NOT write**: Re-inventories of hair color, facial features, dress seams, or room wallpaper already visible in `@hero` or `@scene`, unless you are intentionally changing one specific detail.
@@ -82,11 +80,11 @@ When upstream images, frames, or reference videos are wired into a node, they al
 Do not treat model selection as one-size-fits-all. Pick models by **current task state** using the live catalog:
 
 1. Call `list_node_kinds()` (check `tier`, `best_for`, `avoid_when`, `status`, `discount`, and `free_trials` / `membership_notice`).
-2. Consult `references/model-routing-by-stage.md` to match the user's current state (Exploration/Draft -> Fine Control -> Video Mode Matrix -> Canvas Multimodal LLM -> Constrained/Recovery -> Final Delivery).
+2. Load [references/model-routing-by-stage.md](references/model-routing-by-stage.md) (MCP: `get_skill("mcp:flowwall-director-craft/model-routing-by-stage")`) to match the current task state.
 3. Inspect exact ports and parameter constraints with `get_node_kind_details(kind, model)`.
 4. Load the model's current prompt rules via `get_skill("system:...")` before finalizing any non-trivial prompt.
 5. For complex multi-shot or video jobs, verify costs via `estimate_run_cost` before execution and validate visual output on a single pilot unit before scaling up.
 
 ## References
 
-- Read [references/model-routing-by-stage.md](references/model-routing-by-stage.md) whenever choosing between models across draft/production tiers, special image formats (transparent PNG / native GIF), video edit/extend/long modes, canvas multimodal LLMs, error recovery, or DetailX vs native 4K delivery.
+- Read [references/model-routing-by-stage.md](references/model-routing-by-stage.md) (MCP: `get_skill("mcp:flowwall-director-craft/model-routing-by-stage")`) when routing across draft/production tiers, special image formats, video modes, canvas LLMs, error recovery, or DetailX vs. native 4K delivery.

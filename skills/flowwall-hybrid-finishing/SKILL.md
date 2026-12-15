@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp); optional local ffmpeg/ffprobe for Track A unattended assembly
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Hybrid Finishing
@@ -17,10 +17,10 @@ Choose the finishing path that fits your delivery constraint: **local unattended
 - **Use this skill** for DetailX 4K/60fps enhancement, Seedance draft finalization, `svg_animation` code animation authoring, SRT/style subtitles, `composition` timeline edits/overlays, local FFmpeg assembly, and video exports.
 - **Do NOT use this skill** for upstream prompt/anchor creation (`flowwall-director-craft`) or multi-row batch ledger management (`flowwall-batch-factory`).
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. Always verify live `video_upscale` options via `get_node_kind_details("video_upscale")`, cross-node recipes via `get_recipe("video_upscale_delivery")`, code animation specs via `get_code_animation_guide()`, editing/review guides via `get_skill("guide:editing")` and `get_skill("guide:animation")`, and saved subtitle looks via `list_subtitle_styles()`.
-2. If an MCP response reports a newer `recommended_skills_version` / `latest_skills_version` than `metadata.version` (`0.1.0`), finish your response and ask the user before running an update command.
+1. Query live `get_node_kind_details("video_upscale")`, `get_recipe("video_upscale_delivery")`, `get_code_animation_guide()`, `list_subtitle_styles()`, and `estimate_run_cost` before rendering.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -45,7 +45,7 @@ Keep the final timeline inside a FlowWall `composition` node whenever the user w
 ## 2. Clarity & Frame-Rate Upgrade Rules
 
 - **Never mistake `upscale_image` for an automated tool**: `upscale_image` only returns a website form `open_url` (`awaiting_user_confirmation`, `0 credits`). For automated pipelines, use high-res `image` models or DetailX `video_upscale`.
-- **Match upgrade method to source state** (see `references/detailx-and-draft.md`):
+- **Match upgrade method to source state** (see [references/detailx-and-draft.md](references/detailx-and-draft.md), MCP: `get_skill("mcp:flowwall-hybrid-finishing/detailx-and-draft")`):
   - **Approved draft video (`seedanceDraft`)** -> finalize via `seedance_draft_source_result_id` (`1080P` or native `4K`).
   - **New video requiring one-step enhancement** -> set `detailxEnabled="on"` on supporting video models.
   - **Existing footage or assembled shots** -> wire into `video_upscale` (DetailX Plus / Professional / Cinema, or `frame_interpolation` when clarity is already crisp); match target resolution to source (`<=480P` -> `1K`, `>=720P` -> `4K`) and default to `60fps`. Always call `estimate_run_cost` before running DetailX.
@@ -57,7 +57,7 @@ Keep the final timeline inside a FlowWall `composition` node whenever the user w
 1. **0-Credit Programmable Motion Graphics (`svg_animation`)**:
    - Call `get_code_animation_guide(style)` -> write full `// @code-animation v2` code -> submit via `write_animation_code(flow_id, node_id, code, instruction=...)` (`0 credits`, automatically verified frame-by-frame in a sandboxed runtime; any issue rejects cleanly without mutating the canvas).
    - For small wording or timing edits, read current state with `read_node_output` (`section="text"` or `"animation_plan"`) and apply atomic edits via `patch_animation_code(expected_version=...)` (`0 credits`).
-   - Always `export_video` an `svg_animation` node before feeding its output into a `composition` sequence or overlay (`references/code-animation-loop.md`).
+   - Always `export_video` an `svg_animation` node before feeding its output into a `composition` sequence or overlay ([references/code-animation-loop.md](references/code-animation-loop.md), MCP: `get_skill("mcp:flowwall-hybrid-finishing/code-animation-loop")`).
 2. **Subtitles (`subtitle`)**:
    - Spoken dialogue -> wire audio/video into `subtitle` and run speech recognition; fix wording typos without shifting timestamps using `update_nodes(..., subtitle_cues=...)`.
    - Known titles, hooks, lyrics, or silent videos -> write standard SRT directly in a connected `text` node wired to `subtitle` (`0 credits`, exact timing).
@@ -70,6 +70,6 @@ Keep the final timeline inside a FlowWall `composition` node whenever the user w
 
 ## References
 
-- [references/detailx-and-draft.md](references/detailx-and-draft.md) — Native 4K, built-in DetailX, standalone DetailX Plus/Pro/Cinema tiers, and draft-to-final rules.
-- [references/code-animation-loop.md](references/code-animation-loop.md) — `svg_animation` authoring, real-media slot bindings, and patch/export loop.
-- [references/editing-and-export.md](references/editing-and-export.md) — Track A FFmpeg recipe patterns + Track B `apply_video_edit` / `export_video` state machine.
+- [references/detailx-and-draft.md](references/detailx-and-draft.md) (MCP: `get_skill("mcp:flowwall-hybrid-finishing/detailx-and-draft")`) — Native 4K, built-in DetailX, standalone DetailX Plus/Pro/Cinema tiers, and draft-to-final rules.
+- [references/code-animation-loop.md](references/code-animation-loop.md) (MCP: `get_skill("mcp:flowwall-hybrid-finishing/code-animation-loop")`) — `svg_animation` authoring, real-media slot bindings, and patch/export loop.
+- [references/editing-and-export.md](references/editing-and-export.md) (MCP: `get_skill("mcp:flowwall-hybrid-finishing/editing-and-export")`) — Track A FFmpeg recipe patterns + Track B `apply_video_edit` / `export_video` state machine.

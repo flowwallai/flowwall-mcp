@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp) and Python 3 stdlib for scripts/validate_manifest.py
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Batch Factory
@@ -17,10 +17,10 @@ Scale one proven creative workflow into 10–100+ consistent outputs without dup
 - **Use this skill** after a golden master workflow is proven (or when the user already has a template or CSV/JSON batch of inputs) and wants repeatable multi-item production.
 - **Do NOT use this skill** to design the first creative treatment (`flowwall-director-craft`) or wire up a brand-new single workflow (`flowwall-canvas-architect`), and NEVER publish or run batch mutations on collaborative shared canvases (`access_level == "collaborative"`).
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. Always estimate full-batch cost live via `estimate_run_cost` or `estimate_template_cost` against `get_credit_balance` before dispatching paid batches.
-2. If an MCP response announces a newer `recommended_skills_version` / `latest_skills_version` than `metadata.version` (`0.1.0`), finish your turn and ask the user before updating local skills.
+1. Always check live batch costs with `estimate_run_cost` or `estimate_template_cost` against `get_credit_balance()` before dispatching paid runs.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -48,16 +48,12 @@ Use when rows require per-item control changes (different `aspect`, `duration`, 
 ## 2. Mandatory Batch Execution Protocol
 
 ### Step 1 — Pre-Upload & Deduplicate All Row Assets
-Use `flowwall-asset-bridge` (`media_prep.py` + `relay_upload.py` in batches <=10 + `confirm_asset_upload(for_model=...)`) to ingest every unique local/URL asset once, caching `local_path -> uploaded_asset_url` inside your batch ledger.
+Use `flowwall-asset-bridge` (pre-prep into `.flowwall-tmp/`, `request_asset_upload` in batches <=10 + `confirm_asset_upload(for_model=...)`) to ingest every unique local/URL asset once, caching `local_path -> uploaded_asset_url` inside your batch ledger.
 
 ### Step 2 — Initialize Durable Local Ledger (`batch-manifest.json`)
 Because FlowWall MCP currently does not expose remote run-listing or run-cancellation tools, **context compaction or connection drops can lose active `run_id`s unless persisted locally**.
-- Initialize from CSV (or construct JSON per `references/batch-manifest-spec.md`):
-  ```bash
-  python scripts/validate_manifest.py --init-from-csv inputs.csv --out batch-manifest.json --id-col sku_id
-  python scripts/validate_manifest.py --validate batch-manifest.json
-  ```
-- **Invariant**: Update `batch-manifest.json` immediately **after `add_nodes`** (record `flow_id`, `target_node_ids`) and **immediately after every `run_nodes`** (record `run_id`, `status="running"`), then again upon terminal completion (`output_urls`, `credits_spent`).
+- Create `batch-manifest.json` from the row schema in [references/batch-manifest-spec.md](references/batch-manifest-spec.md) (MCP: `get_skill("mcp:flowwall-batch-factory/batch-manifest-spec")`); if the local `flowwall-mcp` skill pack is installed, you can bootstrap and validate via `python scripts/validate_manifest.py --init-from-csv inputs.csv --out batch-manifest.json --id-col sku_id` and `--validate batch-manifest.json`.
+- **Invariant**: Update `batch-manifest.json` immediately **after `add_nodes`** (`flow_id`, `target_node_ids`) and **immediately after every `run_nodes`** (`run_id`, `status="running"`), then again upon terminal completion (`output_urls`, `credits_spent`).
 
 ### Step 3 — Pilot-1 & Full-Batch Cost Gate
 1. Run **Row 1 only** (or 1 draft preview) and inspect outputs with the user.
@@ -77,9 +73,9 @@ Because FlowWall MCP currently does not expose remote run-listing or run-cancell
 
 ### Step 6 — Granular Recovery (No Duplicate Spend)
 - **`blocked_by_content_review` on one lane**: Update only that lane's failed node `model` (to an alternate family) or soften prompt wording via `update_nodes`, then rerun ONLY that node downstream (`run_nodes(flow_id, failed_node_id, scope="from_here")`).
-- **Transient step failure**: Keep completed lanes untouched; rerun strictly the failed lane from the failed node (`scope="from_here"`), and update `batch-manifest.json` after verifying `scripts/validate_manifest.py --validate batch-manifest.json`.
+- **Transient step failure**: Keep completed lanes untouched; rerun strictly the failed lane from the failed node (`scope="from_here"`), and update `batch-manifest.json`.
 
-## References & Helper Script
+## References & Optional Local Helper
 
-- [references/batch-manifest-spec.md](references/batch-manifest-spec.md) — Complete JSON schema, row status lifecycle, and CSV mapping guide.
-- `scripts/validate_manifest.py` — Zero-dependency Python 3 stdlib tool to bootstrap and validate `batch-manifest.json` ledgers.
+- [references/batch-manifest-spec.md](references/batch-manifest-spec.md) (MCP: `get_skill("mcp:flowwall-batch-factory/batch-manifest-spec")`) — Complete JSON schema, row status lifecycle, and CSV mapping guide.
+- `scripts/validate_manifest.py` — Optional zero-dependency Python 3 stdlib helper (when installed locally) to bootstrap and validate `batch-manifest.json` ledgers.

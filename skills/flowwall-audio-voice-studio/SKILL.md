@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Audio & Voice Studio
@@ -17,11 +17,10 @@ Pick the right audio engine every time, bind voices without field-placement bugs
 - **Use this skill** for voiceover, narration, multilingual dialogue, AI music/instrumentals, voice design, instant voice cloning, video dubbing, or stem separation on FlowWall.
 - **Do NOT use this skill** alone for visual prompting (`flowwall-director-craft`) or multi-track video/FFmpeg finishing (`flowwall-hybrid-finishing`).
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. Always verify active audio/voice models, character/duration bounds, and input requirements via `list_node_kinds`, `get_node_kind_details`, `list_tts_voices`, and `list_my_voices` at runtime.
-2. When using multimodal audio generation models (such as Seed Audio 1.5), load their live prompt specification via `get_skill("system:doubao-audio-prompt-polish")` (or check `list_skills(category="audio")`) before writing prompts.
-3. If an MCP response announces a newer `recommended_skills_version` / `latest_skills_version` than `metadata.version` (`0.1.0`), finish your turn and ask the user before running any skill update command.
+1. Always verify active audio/voice models, `system:doubao-audio-prompt-polish`, public voices (`list_tts_voices`), and saved/community voices (`list_my_voices`) at runtime.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
 
 ---
 

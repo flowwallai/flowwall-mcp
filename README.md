@@ -8,7 +8,7 @@
 
   <p>
     <a href="https://github.com/flowwallai/flowwall-mcp/actions/workflows/ci.yml"><img src="https://github.com/flowwallai/flowwall-mcp/actions/workflows/ci.yml/badge.svg" alt="Validate Repository" /></a>
-    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" /></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.1-blue.svg" alt="Version 0.1.1" /></a>
     <a href="server.json"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-7c3aed.svg" alt="MCP Streamable HTTP" /></a>
     <a href="#active-agent-skills-skills"><img src="https://img.shields.io/badge/Agent%20Skills-6%20Active-10b981.svg" alt="6 Active Agent Skills" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" /></a>

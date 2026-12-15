@@ -4,6 +4,14 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-15
+
+### Changed
+- **Dual-mode MCP & local execution**: Annotated all skill `references/*.md` links with their MCP `get_skill("mcp:<skill>/<ref>")` IDs and made local `scripts/*.py` helpers optional shortcuts alongside native HTTP / `ffprobe` / `ffmpeg` / JSON instructions so server-hosted MCP sessions work cleanly without local installation.
+- **Removed redundant legacy double-loading**: Removed `guide:editing` and `guide:animation` calls from `flowwall-hybrid-finishing` in favor of live MCP tool metadata and this repository's focused references.
+- **Cross-skill deduplication**: Consolidated `@name` naming rules in `flowwall-canvas-architect` and shortened repetitive boilerplate across all six `SKILL.md` files.
+- **Contract parity**: Included `activate_workflow_skills` and `batch_video_factory` in `manifests/mcp-contract.json` (6 prompts total).
+
 ## [0.1.0] - 2026-12-15
 
 ### Added

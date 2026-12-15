@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Canvas Architect
@@ -20,11 +20,10 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
   - Pure one-shot throwaway requests where the user explicitly asks not to build a workflow.
   - High-volume batch runs (use `flowwall-batch-factory` on top of this canvas architecture).
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. Discover valid node types, handles, and controls via `list_node_kinds` and `get_node_kind_details` before calling `add_nodes`.
-2. Call `get_recipe(task)` before designing non-trivial graphs (seamless loops, multi-shot films, reference wiring, overlays, draft-to-final).
-3. If any MCP response includes a newer `recommended_skills_version` / `latest_skills_version` than `metadata.version` (`0.1.0`), finish your task and ask the user before updating local skills.
+1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -78,5 +77,5 @@ A static canvas (`text` -> `video`) only renders one hardcoded prompt. A **livin
 
 ## References
 
-- Read [references/canvas-invariants.md](references/canvas-invariants.md) for non-obvious server invariants (`share_prompts`, UI-only node constraints, `upscale_image` trap, and revision locks).
-- Read [references/llm-living-workflows.md](references/llm-living-workflows.md) for reusable living `llm` canvas architectures and copy-ready meta-prompt templates.
+- [references/canvas-invariants.md](references/canvas-invariants.md) (MCP: `get_skill("mcp:flowwall-canvas-architect/canvas-invariants")`) — Non-obvious server invariants (`share_prompts`, UI-only nodes, `upscale_image` trap, revision locks).
+- [references/llm-living-workflows.md](references/llm-living-workflows.md) (MCP: `get_skill("mcp:flowwall-canvas-architect/llm-living-workflows")`) — Living `llm` canvas topologies and copy-ready meta-prompt templates.

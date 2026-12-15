@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp), Python 3 stdlib for helper scripts, and optional ffmpeg/ffprobe for local transcoding or trimming
 metadata:
   author: flowwallai
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # FlowWall Asset Bridge
@@ -17,10 +17,10 @@ Get local and remote media into FlowWall safely on the first attempt — compres
 - **Use this skill** whenever bringing user-provided files (local workspace paths, chat attachments, or public HTTPS URLs) into FlowWall, reusing prior assets (`list_my_assets` / `list_my_generations`), or recovering from `reference_asset_rejected`.
 - **Do NOT use this skill** for creating brand-new AI assets from text (use `flowwall-director-craft` + `flowwall-canvas-architect`) or for importing localhost/private-network URLs via `import_asset` (upload local files through Route 2 instead).
 
-## Live Server Knowledge & Update Discipline
+## Live Server Knowledge & Updates
 
-1. Always verify target model input limits dynamically via `get_node_kind_details(kind, model)` and pass `for_model` to `import_asset`, `confirm_asset_upload`, or `open_upload_panel`. Never rely on memorized pixel, duration, or size limits.
-2. If any FlowWall MCP response reports a `recommended_skills_version` or `latest_skills_version` higher than `metadata.version` (`0.1.0`), finish your response and ask the user before updating local skills.
+1. Query live model limits via `get_node_kind_details(kind, model)` and always pass `for_model` to `import_asset`, `confirm_asset_upload`, or `open_upload_panel`.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -32,10 +32,10 @@ Get local and remote media into FlowWall safely on the first attempt — compres
    - **Check existing assets first** (`list_my_assets`) or a local batch cache so identical files are not uploaded repeatedly.
    - **Pre-inspect and prepare locally** if needed (Section 2).
    - Call `request_asset_upload(files=[{"filename": "<basename.ext>"}, ...])` — **at most 10 files per call**, basenames only.
-   - POST each file to its returned `upload_url` as `multipart/form-data` under form field `file`, using **`scripts/relay_upload.py`** (or an equivalent raw HTTP POST).
+   - POST each file to its returned `upload_url` as `multipart/form-data` under form field `"file"`, using native Python `urllib`/HTTP client, `curl.exe -F "file=@<path>" "<upload_url>"`, or optional `python scripts/relay_upload.py` (when installed locally).
    - **CRITICAL AUTH & SHELL GUARDRAILS**:
      - **NEVER send an `Authorization` header or cookies** to `upload_url` — the single-use ticket is embedded in the URL (`15-minute` TTL, consumed on first attempt).
-     - **NEVER use PowerShell's bare `curl` alias** (`Invoke-WebRequest`) for multipart uploads on Windows. Use `python scripts/relay_upload.py`.
+     - **NEVER use PowerShell's bare `curl` alias** (`Invoke-WebRequest`) for multipart uploads on Windows.
      - If any POST fails mid-flight, request a **fresh ticket** via `request_asset_upload`; consumed tickets cannot be retried.
    - Call `confirm_asset_upload(items=[{"staging_key": ..., "filename": ...}, ...], for_model=...)` in the desired order (`0 credits`).
 3. **Chat-Only Images or Sandbox-Blocked Files -> `open_upload_panel(accept, for_model, note)`**
@@ -51,36 +51,27 @@ Do **NOT** reject an oversized reference video or incompatible file outright whe
 Write all transcoded, resized, or trimmed outputs into a temporary folder (default `.flowwall-tmp/`) while preserving the original file untouched.
 
 ### Inspection & Remediation Workflow
-1. **Query live target limits first**: Call `get_node_kind_details(kind, model)` (or check `model_limits` returned by an earlier `for_model` check). Relay ceiling is always `200 MB`.
-2. **Probe local file**: Run:
-   ```bash
-   python scripts/media_prep.py probe "<path/to/file>"
-   ```
+Run `ffprobe` / `ffmpeg` directly writing copies into `.flowwall-tmp/` (or use the optional `scripts/media_prep.py` shortcut when the local `flowwall-mcp` skill pack is present):
+
+1. **Query live target limits first**: Call `get_node_kind_details(kind, model)` (or read `model_limits` from an earlier `for_model` error). Relay ceiling is always `200 MB`.
+2. **Probe local file**: Run `ffprobe -v quiet -print_format json -show_format -show_streams "<path/to/file>"` (or `python scripts/media_prep.py probe "<path/to/file>"`).
 3. **Remediate automatically by media type**:
-   - **Video too large (>200 MB or over model MB cap), unsupported codec, or FPS out of range**: Plan and apply transcode to standard H.264/AAC MP4 within target FPS and resolution:
-     ```bash
-     python scripts/media_prep.py prepare "<path/to/video.mov>" --kind video --max-mb 180 --max-width 1920 --max-fps 30 --apply
-     ```
-   - **Reference video longer than the target model allows**: Tell the user the target model's duration limit, confirm which segment matters (or propose trimming to the opening/core action window vs. routing the full video to a video-capable canvas `llm` node for analysis first), then trim cleanly with `--start` and `--max-duration`:
-     ```bash
-     python scripts/media_prep.py prepare "<path/to/long.mp4>" --kind video --start 0 --max-duration 15 --apply
-     ```
-   - **Image oversized, extreme aspect, unsupported container (e.g., HEIC/BMP), or alpha conflict**: Resize within pixel bounds and convert to clean PNG/JPEG. Only flatten transparent background (`--flatten-alpha-bg "#FFFFFF"`) when preparing a reference for a video model whose `model_limits` warns against transparent PNGs; keep alpha intact for stickers/overlays.
-   - **Voice-cloning or reference audio in non-standard format or over duration**: Convert cleanly to WAV/MP3 (`--kind audio`) and trim to the clearest single-speaker window matching the target model's duration range.
-4. **Self-Healing Retry**: If `confirm_asset_upload(for_model=...)` still reports `fits_model: false` with exact `model_limits`, run `media_prep.py prepare ... --apply` against those exact limits, call `request_asset_upload` for a fresh ticket, upload, and re-confirm.
+   - **Video too large (>200 MB or over model MB cap), unsupported codec, or FPS out of range**: Transcode to `.flowwall-tmp/<stem>_prep.mp4` (`ffmpeg -y -i "<in>" -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart` with scaling/fps cap matching `model_limits`; or `python scripts/media_prep.py prepare "<in>" --kind video --max-mb 180 --max-width 1920 --max-fps 30 --apply`).
+   - **Reference video longer than the target model allows**: Tell the user the target model's limit, confirm which segment matters (or propose trimming vs. routing the full video into a video-capable canvas `llm` node first), then trim cleanly (`ffmpeg -y -ss <start> -i "<in>" -t <max_duration> ...` into `.flowwall-tmp/`, or `--start` + `--max-duration` with `media_prep.py`).
+   - **Image oversized, extreme aspect, unsupported container (e.g., HEIC/BMP), or alpha conflict**: Resize/convert cleanly to PNG/JPEG in `.flowwall-tmp/`; flatten transparency (`--flatten-alpha-bg "#FFFFFF"`) only when `model_limits` rejects alpha.
+   - **Voice-cloning or reference audio over duration or unsupported format**: Convert cleanly to WAV/MP3 (`--kind audio`) and trim to the clearest single-speaker window matching the model bounds.
+4. **Self-Healing Retry**: If `confirm_asset_upload(for_model=...)` still reports `fits_model: false`, re-encode to those exact returned `model_limits` in `.flowwall-tmp/`, call `request_asset_upload` for a fresh ticket, upload, and re-confirm.
 
 ---
 
 ## 3. Materialize as `@name` Canvas Source Nodes (Never Trap Assets)
 
-Returning an uploaded `url` is only half the job. Downstream nodes and prompts can **only** `@name` a media asset if it exists as a **source node** on the canvas:
+Downstream prompts can only `@name` an uploaded asset when it exists as a **source node** (not bare `reference_image_urls`):
 
-1. Call `add_nodes` with `kind="image" | "video" | "audio"`, `asset_url=<confirmed_url>`, and a short concrete `title` (e.g., `hero-bag`, `ref-clip`, `voice-sample`).
-2. Read back the normalized `nodes[].name` from the `add_nodes` response.
-3. Wire that source node's output edge into downstream generators (`referenceImages`, `startFrame`, `video`, `audio`, `referenceVideos`) and reference it in prompts strictly as `@<exact-name>`.
-4. Avoid attaching uploaded URLs solely inside `reference_image_urls` unless the asset is strictly a single-node throwaway reference that will never be `@`-mentioned or reused downstream.
+1. Call `add_nodes` with `kind="image" | "video" | "audio"`, `asset_url=<confirmed_url>`, and a short single-token `title` (following `flowwall-canvas-architect` Rule C).
+2. Read back normalized `nodes[].name` (or `prompt_bindings`) from the response, wire the source node into downstream handles (`referenceImages`, `startFrame`, `video`, `audio`, `referenceVideos`), and cite `@<exact-name>` in prompts.
 
-## Local Helper Scripts
+## Optional Local Helper Scripts (If Installed Locally)
 
-- `scripts/relay_upload.py` — Zero-dependency Python 3 stdlib uploader for single or batched `request_asset_upload` tickets (enforces no `Authorization` header).
-- `scripts/media_prep.py` — Zero-dependency Python 3 stdlib media probe + non-destructive `ffmpeg` preparation planner/runner.
+- `scripts/relay_upload.py` — Zero-dependency Python 3 stdlib uploader for single/batched tickets (never sends `Authorization`).
+- `scripts/media_prep.py` — Zero-dependency Python 3 stdlib `ffprobe`/`ffmpeg` planner and non-destructive runner.
