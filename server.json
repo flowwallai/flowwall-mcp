@@ -1,0 +1,32 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "ai.flowwall/flowwall-mcp",
+  "title": "FlowWall AI",
+  "description": "Visual AI video workflow canvas, DetailX 4K/60fps upscaling, audio studio, and code animation MCP.",
+  "version": "0.1.0",
+  "websiteUrl": "https://www.flowwall.ai/mcp",
+  "repository": {
+    "url": "https://github.com/flowwallai/flowwall-mcp",
+    "source": "github"
+  },
+  "icons": [
+    {
+      "src": "https://www.flowwall.ai/logo.svg",
+      "mimeType": "image/svg+xml"
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://www.flowwall.ai/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer API key (fwk_...) for headless automation. Omit to use interactive OAuth 2.1 login.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}

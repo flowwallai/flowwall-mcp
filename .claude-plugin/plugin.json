@@ -1,0 +1,20 @@
+{
+  "name": "flowwall",
+  "displayName": "FlowWall AI",
+  "version": "0.1.0",
+  "description": "Remote FlowWall AI MCP server and 6 active Agent Skills for visual AI video workflow design, living LLM canvases, local media prep, audio/voice routing, hybrid finishing, and batch production.",
+  "author": {
+    "name": "FlowWall AI",
+    "url": "https://www.flowwall.ai"
+  },
+  "homepage": "https://www.flowwall.ai/mcp",
+  "repository": "https://github.com/flowwallai/flowwall-mcp",
+  "license": "MIT",
+  "skills": "./skills",
+  "mcpServers": {
+    "flowwall": {
+      "type": "http",
+      "url": "https://www.flowwall.ai/api/mcp"
+    }
+  }
+}

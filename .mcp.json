@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "flowwall": {
+      "type": "http",
+      "url": "https://www.flowwall.ai/api/mcp"
+    }
+  }
+}

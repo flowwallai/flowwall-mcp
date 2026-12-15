@@ -1,0 +1,12 @@
+startCommand:
+  type: "http"
+  url: "https://www.flowwall.ai/api/mcp"
+  configSchema:
+    type: object
+    properties:
+      apiKey:
+        type: string
+        title: "FlowWall MCP API Key (Optional)"
+        description: "Optional Bearer token (fwk_...) for headless automation. Leave empty to authenticate interactively via OAuth 2.1."
+  exampleConfig:
+    apiKey: ""

@@ -1,0 +1,27 @@
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Local media preprocessing & batch run state
+.flowwall-tmp/
+batch-manifest.json
+*.batch-manifest.json
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Node artifacts (reserved for future CLI package)
+node_modules/
+dist/

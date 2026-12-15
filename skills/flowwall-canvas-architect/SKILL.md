@@ -1,0 +1,82 @@
+---
+name: flowwall-canvas-architect
+description: Architect readable, reusable visual Flow canvases on FlowWall MCP with clean column zoning, externalized text prompt nodes, strict @name handles, and living 1-to-1 LLM prompt-compiler workflows. Use when creating, structuring, inspecting, editing, or troubleshooting Flow canvases. Do NOT use for quick throwaway one-shot image/video calls without canvas persistence, direct multi-SKU CSV batch orchestration (pair with flowwall-batch-factory), local file upload/compression (flowwall-asset-bridge), or final video/FFmpeg finishing (flowwall-hybrid-finishing).
+license: MIT
+compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
+metadata:
+  author: flowwallai
+  version: "0.1.0"
+---
+
+# FlowWall Canvas Architect
+
+Build FlowWall graphs that human creators can immediately read, edit in the browser, and reuse by swapping upstream inputs.
+
+## When to Use vs. When NOT to Use
+
+- **Use this skill** whenever creating a Flow canvas, designing node topology, connecting `text` or `llm` nodes, organizing visual groups, updating/rewiring nodes, or inspecting canvas state.
+- **Do NOT use this skill** for:
+  - Collaborative (shared) canvas writes — MCP writes/runs/template-publishes are forbidden on collaborative flows (`409 collaborative_flow_rest_write_forbidden` / `422 collaborative_flow_run_document_required`). Inspect read-only via `get_canvas` / `inspect_nodes` and ask the user to duplicate into a private canvas first.
+  - Pure one-shot throwaway requests where the user explicitly asks not to build a workflow.
+  - High-volume batch runs (use `flowwall-batch-factory` on top of this canvas architecture).
+
+## Live Server Knowledge & Update Discipline
+
+1. Discover valid node types, handles, and controls via `list_node_kinds` and `get_node_kind_details` before calling `add_nodes`.
+2. Call `get_recipe(task)` before designing non-trivial graphs (seamless loops, multi-shot films, reference wiring, overlays, draft-to-final).
+3. If any MCP response includes a newer `recommended_skills_version` / `latest_skills_version` than `metadata.version` (`0.1.0`), finish your task and ask the user before updating local skills.
+
+---
+
+## 1. Visual Readability & Canvas Hygiene Rules
+
+### Rule A — Externalize Long Prompts & Editable Briefs into `text` Nodes
+- **Hard Server Gate**: Non-`text` / non-`llm` generation nodes (`image`, `video`, `tts`, `music`, `audio_generation`, `svg_animation`) **reject** inline `prompt` strings longer than **300 characters OR 3 non-empty lines** (`prompt_text_node_required`).
+- **Best Practice**: Put any multi-sentence prompt AND all user-editable upstream creative inputs (product selling points, story synopsis, voiceover script, lyrics, SRT captions) inside dedicated `kind="text"` nodes wired to `target_handle="prompt"` (or `lyrics` / `text`) in the **same `add_nodes` call** so auto-layout places them cleanly in the preceding column.
+- Editing or creating `text` nodes costs `0 credits`.
+
+### Rule B — Modular Left-to-Right Zoning & Grouping
+Always omit `x`/`y` on `add_nodes` and pass `edges` in the same call so the server auto-layout arranges upstream-left to downstream-right cleanly without overlap:
+
+```text
+[Col 1: Inputs & Global Anchors] -> [Col 2: Living LLM Brains / Text Prompts] -> [Col 3: Image & Storyboard Stills] -> [Col 4: Video & DetailX Upscale] -> [Col 5: Audio / Overlay Assets] -> [Col 6: Composition (attached after assets verify)]
+```
+
+- **Group by logical stage**: Use `group_nodes` to wrap related zones (for example `"01 Global Anchors"`, `"02 Prompt Brains"`, `"03 Keyframes"`, `"04 Video Shots"`).
+- **Automatic sibling grids**: Name parallel sibling nodes with a shared prefix and numeric index (`shot-1`, `shot-2`, `shot-3`, `shot-4`...) so 4+ siblings auto-pack into tidy grids.
+- **Defer `composition` attachment**: Build, inspect, and accept upstream visual/audio assets before attaching `composition` at the right edge when canvas-level timeline assembly is desired.
+- **Widget Card Hygiene**: Call `get_canvas_preview(flow_id)` **at most ONCE** after laying out or materially restructuring a canvas (every call renders a new chat card), and always share the clickable `canvas_url` with the user. Use `get_canvas` (`detail="compact"` default) and `inspect_nodes` for silent internal reads.
+
+### Rule C — Clean `@name` Handles
+- A downstream prompt matches `@name` **literally and completely**.
+- Pass short, concrete, single-token `title` strings named after what the node *holds* (`style-anchor`, `hero-cat`, `shot-1`, `product-bottle`), never after its node type (`Image`, `Video`, `Image 3`) and without spaces or `|`.
+- **Mandatory read-back**: The server normalizes spaces/separators to hyphens and guarantees uniqueness. ALWAYS read `nodes[].name` from the `add_nodes` response (or `prompt_bindings` from `get_canvas`) before writing `@name` inside downstream prompts.
+- **No dangling references**: `reference_image_urls` attached directly inside a generator cannot be `@`-referenced or shared downstream. For reusable assets, create a source node via `add_nodes(kind=..., asset_url=...)` and wire it in.
+
+---
+
+## 2. Living Workflows with Canvas `llm` Nodes
+
+A static canvas (`text` -> `video`) only renders one hardcoded prompt. A **living workflow** puts canvas `llm` nodes in the graph so swapping an input image, video, or 2-line brief automatically generates fresh, calibrated downstream prompts even when the canvas is saved as a template or edited later in the browser.
+
+### Core Pattern: `Upstream Input / Media -> 1-to-1 Pure Prompt Compiler LLM -> Generator`
+1. **Multimodal Source Recognition**: Wire user product photos (`referenceImages`) or reference videos (`referenceVideos` — verify video support on the chosen `llm` via `get_node_kind_details("llm", model)` first) alongside a short brief `text` node into an upstream `llm` node to extract visual attributes, pacing, or shot breakdowns.
+2. **Strict 1-to-1 Prompt Compiler Rule**: Because an `llm` node feeds its raw `outputText` verbatim into a connected generator's `prompt` handle:
+   - Each prompt-authoring `llm` feeding a generator MUST be **1-to-1** with that single generator.
+   - Never wire one multi-shot breakdown `llm` directly into multiple `video` `prompt` handles. Instead, use the **Hierarchical Brain Topology**: `1 Upstream Planner/Analyzer LLM -> N Per-Shot 1-to-1 Compiler LLMs -> N Shot Generators` (or inspect the planner output via `read_node_output` and populate per-shot `text` nodes during one-off builds).
+   - Every prompt-compiler `llm` MUST explicitly instruct: *"Output ONLY the final generation prompt text. No greetings, no Markdown headings, no bullet labels, no commentary. Bind wired inputs using these exact tokens: @hero, @style."*
+3. **Read Before Spending Downstream**: After running `llm` nodes (`run_nodes`), inspect their full un-truncated output with `read_node_output(flow_id, llm_node_id)` until `complete == true` before triggering expensive downstream `image`/`video` runs.
+
+---
+
+## 3. Execution & Safe Mutation Loop
+
+1. Inspect state: `list_flows` -> `get_canvas(flow_id, detail="compact")` (use `inspect_nodes` for full prompts, timelines, or version histories).
+2. Build/edit safely: `add_nodes` (use `client_ref` for replayable creation) / `update_nodes` (pass `expected_revision` after reads so concurrent browser edits are never clobbered).
+3. Preview & Quote: `get_canvas_preview(flow_id)` once -> `estimate_run_cost(flow_id, node_id, scope)` -> tell the user the credit estimate and balance.
+4. Execute & Poll Quietly: `run_nodes(...)` -> poll `get_run_status(flow_id, run_id)` calmly (~5–30s depending on media type; remember `get_run_status` advances server-side pipeline steps and emits no chat card). Report actual `credits.spent`, `credits.balance`, and clickable output URLs upon completion.
+
+## References
+
+- Read [references/canvas-invariants.md](references/canvas-invariants.md) for non-obvious server invariants (`share_prompts`, UI-only node constraints, `upscale_image` trap, and revision locks).
+- Read [references/llm-living-workflows.md](references/llm-living-workflows.md) for reusable living `llm` canvas architectures and copy-ready meta-prompt templates.
