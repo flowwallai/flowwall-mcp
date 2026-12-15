@@ -7,6 +7,14 @@
   <p><strong>Official Remote MCP Server &amp; Production Agent Skills for Visual AI Video Workflows, Living LLM Canvases, DetailX 4K/60fps, Audio Studio, and Batch Content Production</strong></p>
 
   <p>
+    <a href="https://github.com/flowwallai/flowwall-mcp/actions/workflows/ci.yml"><img src="https://github.com/flowwallai/flowwall-mcp/actions/workflows/ci.yml/badge.svg" alt="Validate Repository" /></a>
+    <a href="CHANGELOG.md"><img src="https://img.shields.io/badge/version-0.1.0-blue.svg" alt="Version 0.1.0" /></a>
+    <a href="server.json"><img src="https://img.shields.io/badge/MCP-Streamable%20HTTP-7c3aed.svg" alt="MCP Streamable HTTP" /></a>
+    <a href="#active-agent-skills-skills"><img src="https://img.shields.io/badge/Agent%20Skills-6%20Active-10b981.svg" alt="6 Active Agent Skills" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="MIT License" /></a>
+  </p>
+
+  <p>
     <a href="https://www.flowwall.ai/">Website</a> &middot;
     <a href="https://www.flowwall.ai/mcp">FlowWall MCP</a> &middot;
     <a href="https://www.flowwall.ai/developers">Developer API</a> &middot;
@@ -97,6 +105,19 @@ See [examples/ecommerce-batch-csv/](examples/ecommerce-batch-csv/README.md) for 
 
 ---
 
+## Registry &amp; Ecosystem Compatibility
+
+| Registry / Ecosystem | Manifest / Entry Point | Purpose |
+| :--- | :--- | :--- |
+| **Official MCP Registry** | [`server.json`](server.json) (`ai.flowwall/flowwall-mcp`) | Remote Streamable HTTP server discovery (`https://www.flowwall.ai/api/mcp`) |
+| **Claude Code Plugin Marketplace** | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) &amp; [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) | One-step install (`flowwall@flowwallai`) bundling remote MCP + all 6 skills + auto-update |
+| **`skills.sh` / `gh skill` / `agentskills.io`** | [`skills/*/SKILL.md`](skills/) | Cross-agent skill installation (`npx skills add` / `gh skill install`) |
+| **Glama** | [`glama.json`](glama.json) | Open-source MCP repository ownership verification |
+| **Smithery** | [`smithery.yaml`](smithery.yaml) | Hosted remote HTTP catalog manifest &amp; optional API key schema |
+| **Repo-Scoped MCP Config** | [`.mcp.json`](.mcp.json) | Drop-in project HTTP MCP declaration (`type: "http"`) |
+
+---
+
 ## Repository Layout
 
 ```text
@@ -111,7 +132,11 @@ flowwall-mcp/
 ├── examples/                    # Sanitized end-to-end batch workflow examples
 ├── manifests/mcp-contract.json  # Public MCP tool & error-code contract snapshot
 ├── packages/                    # Reserved directory for future lightweight FlowWall CLI
-└── scripts/                     # Offline repo validator, sanitizer, and SemVer sync tool
+├── scripts/                     # Offline repo validator, sanitizer, and SemVer sync tool
+├── .gitattributes               # Normalized LF line endings across Windows & Linux CI
+├── CHANGELOG.md                 # Keep a Changelog history & SemVer release notes
+├── CONTRIBUTING.md              # Anti-drift rules, validation gates, and release workflow
+└── SECURITY.md                  # Security reporting, OAuth/key hygiene, and relay safeguards
 ```
 
 ---
@@ -121,6 +146,12 @@ flowwall-mcp/
 - **Platform & Studio**: [flowwall.ai](https://www.flowwall.ai/) &middot; [Discover Workflows](https://www.flowwall.ai/flows/discover) &middot; [Voice Library](https://www.flowwall.ai/audio/library)
 - **Developer & Agent Discovery**: [MCP Overview](https://www.flowwall.ai/mcp) &middot; [Developer Console](https://www.flowwall.ai/developers) &middot; [Documentation](https://www.flowwall.ai/doc/tutorial) &middot; [llms.txt](https://www.flowwall.ai/llms.txt) &middot; [Live Templates Feed](https://www.flowwall.ai/llms-templates.txt) &middot; [Live Pricing Summary](https://www.flowwall.ai/pricing.md)
 - **Community**: [X (@flowwallai)](https://x.com/flowwallai) &middot; [Discord](https://discord.gg/qxdJY97khU) &middot; [YouTube](https://www.youtube.com/@flowwallai)
+
+## Contributing &amp; Security
+
+- **Contributing**: See [CONTRIBUTING.md](CONTRIBUTING.md) for the Thin-Shell + Live-Server design rules, sanitization gates, and release checklist.
+- **Release History**: See [CHANGELOG.md](CHANGELOG.md) for SemVer milestones, and [packages/README.md](packages/README.md) for the reserved CLI roadmap.
+- **Security**: Please report suspected vulnerabilities or credential concerns privately via [SECURITY.md](SECURITY.md).
 
 ## License
 
