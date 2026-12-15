@@ -72,7 +72,9 @@
     "explore_flowwall",
     "first_canvas_workflow",
     "ad_video_canvas",
-    "storyboard_canvas"
+    "storyboard_canvas",
+    "activate_workflow_skills",
+    "batch_video_factory"
   ],
   "error_codes": [
     "prompt_text_node_required",

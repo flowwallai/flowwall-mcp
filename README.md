@@ -68,6 +68,8 @@ Point any Streamable HTTP MCP client to:
 https://www.flowwall.ai/api/mcp
 ```
 
+> **Server-Hosted Activation**: Even without installing local skills, connected MCP clients can browse and load all six active skills directly from FlowWall's hosted server via `list_skills(category="mcp")`, `get_skill("mcp:flowwall-*")`, or built-in MCP prompts (`activate_workflow_skills`, `batch_video_factory`).
+
 Client-specific guides:
 [Claude Code](clients/claude-code.md) &middot;
 [Antigravity](clients/antigravity.md) &middot;
