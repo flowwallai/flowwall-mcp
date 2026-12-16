@@ -2,7 +2,7 @@
 
 The official lightweight FlowWall CLI (`@flowwall/cli`, binaries `flowwall` and `fw`) has graduated to its dedicated standalone open-source repository:
 
-- **GitHub Repository**: [`flowwallai/cli`](https://github.com/flowwallai/cli)
+- **GitHub Repository**: [`flowwallai/flowwall-cli`](https://github.com/flowwallai/flowwall-cli)
 - **Install**: `npm install -g @flowwall/cli`
 - **Landing Page**: [FlowWall CLI](https://www.flowwall.ai/cli)
 
