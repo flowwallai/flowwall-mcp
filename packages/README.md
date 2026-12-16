@@ -1,11 +1,15 @@
-# Reserved Packages Directory
+# Standalone Official CLI Package
 
-This directory is reserved for the upcoming lightweight FlowWall CLI package (for example `packages/cli/`, distributed as `@flowwall/cli` or `flowwall-cli`).
+The official lightweight FlowWall CLI (`@flowwall/cli`, binaries `flowwall` and `fw`) has graduated to its dedicated standalone open-source repository:
 
-## Graduation Path from Skill Scripts
+- **GitHub Repository**: [`flowwallai/cli`](https://github.com/flowwallai/cli)
+- **Install**: `npm install -g @flowwall/cli`
+- **Landing Page**: [FlowWall CLI](https://www.flowwall.ai/cli)
 
-Today, the repository ships zero-dependency Python 3 standard-library scripts directly inside skills (`skills/flowwall-asset-bridge/scripts/relay_upload.py`, `skills/flowwall-asset-bridge/scripts/media_prep.py`, and `skills/flowwall-batch-factory/scripts/validate_manifest.py`) so every agent host can execute them without package installation.
+## Relationship with Skill Helper Scripts
 
-When a formal CLI package is introduced under `packages/cli/`:
-1. Shared relay upload, local media preprocessing, batch ledger management, and public REST API (`/v1/*`) orchestration logic will live in `packages/cli/`.
-2. Skill instructions under `skills/*/SKILL.md` can be updated cleanly to invoke the CLI without changing directory layouts or breaking `skills.sh`, `gh skill`, or Claude Code Plugin Marketplace discovery.
+Today, this repository continues to ship zero-dependency Python 3 standard-library scripts directly inside skills (`skills/flowwall-asset-bridge/scripts/relay_upload.py`, `skills/flowwall-asset-bridge/scripts/media_prep.py`, and `skills/flowwall-batch-factory/scripts/validate_manifest.py`) so every agent host can execute them without package installation.
+
+Both `@flowwall/cli` and the bundled Python skill helpers share 100% compatibility across:
+1. Signed 10-file batch relay uploads, non-destructive `.flowwall-tmp/` FFmpeg media preprocessing, and `batch-manifest.json` (schema v1.0) checkpoint ledgers.
+2. Live server schema discovery and passthrough (`flowwall mcp tools` / `flowwall mcp call`) without breaking `skills.sh`, `gh skill`, or Claude Code Plugin Marketplace discovery.
