@@ -36,4 +36,4 @@ Run ONLY on approved clips or final assembled shots — never on unreviewed draf
 
 ### Resolution & Frame-Rate Baseline
 - **Resolution**: Unless the user specifies otherwise, match source fidelity — upscale `<=480P` inputs to `1K` (`1080P`) to prevent over-hallucinated artifacts; upscale `>=720P` inputs to `4K` when high-res delivery is requested.
-- **Frame Rate**: Default to `frameRate="60fps"` unless the user explicitly asks for original/24fps/30fps cadence.
+- **Frame Rate**: Default to `frameRate="60fps"` for smooth live-action, product, and fluid 3D motion — **EXCEPT** for **2D anime, hand-drawn illustration, stop-motion/papercraft, or theatrical cinema masters** (`detailx_cinema`), where you should explicitly set `frameRate="24fps"` or `-1` (keep original cadence) so stylized motion isn't over-smoothed into interpolation artifacts.

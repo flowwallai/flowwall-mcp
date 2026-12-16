@@ -4,6 +4,12 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-16
+
+### Added
+- **In-site `ref:*` sensory-tool mapping for external MCP/CLI agents**: Added an explicit adaptation table in `flowwall-director-craft` mapping in-site helpers (`watch_video`, `measure_media`, `listen`, `look_at`, `grab_frame`, `split_by_cuts`, `check_production`, `check_clear_area`, `build_cut_subtitles`) to MCP tools and local `ffmpeg`/`ffprobe` equivalents, plus added `system:Kling40PromptOptimization` and `system:Wan30HappyWanPromptOptimization` to the proactive video lookup table.
+- **2D / stop-motion / cinema DetailX frame-rate guardrail**: Updated `flowwall-hybrid-finishing/references/detailx-and-draft.md` to preserve `frameRate="24fps"` or `-1` on stylized 2D animation, stop-motion, and cinema masters instead of forcing `60fps` interpolation.
+
 ## [0.1.2] - 2026-12-16
 
 ### Added

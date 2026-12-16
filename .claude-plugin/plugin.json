@@ -1,7 +1,7 @@
 {
   "name": "flowwall",
   "displayName": "FlowWall AI",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Remote FlowWall AI MCP server and 6 active Agent Skills for visual AI video workflow design, living LLM canvases, local media prep, audio/voice routing, hybrid finishing, and batch production.",
   "author": {
     "name": "FlowWall AI",

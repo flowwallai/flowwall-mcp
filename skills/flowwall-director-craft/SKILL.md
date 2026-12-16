@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # FlowWall Director Craft
@@ -94,10 +94,20 @@ Do NOT write scripts, storyboards, video breakdowns, character sheets, or specia
 | **Scripts & Storyboards** (drama script, N-grid storyboard, shot units, shot upgrade, camera language) | `ref:short-drama-series-bible`, `ref:n-grid-storyboard-from-script`, `ref:script-to-video-units`, `ref:shot-language-upgrader`, `ref:camera-language-designer`, `system:StoryboardScriptSpec` (script/storyboard draft -> Seedance prompt), `pack:short-drama-story-and-shot-library` |
 | **Reference-Video Breakdown & Viral Remake** | `system:VideoShotBreakdown`, `ref:viral-video-replicator`, `ref:video-deconstruction-report` |
 | **Character / Scene / Style Anchors** | `ref:character-reference-sheet`, `ref:character-scene-master-sheet`, `ref:script-visual-asset-groups`, `ref:film-shot-style-cards`, `pack:visual-style-library` |
-| **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
+| **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `system:Kling40PromptOptimization`, `system:Wan30HappyWanPromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
 | **Ads / TVC / Product & App Launch** | `list_skills(category="ads")` (e.g. `ref:product-brief-promo-video`, `ref:minimalist-product-ad`, `ref:software-product-promo-film`, `ref:typography-product-tvc`) |
 | **Short Drama / Animation / UGC / Explainer / MV / Motion** | `list_skills(category="drama")` / `"animation"` / `"ugc"` / `"explainer"` / `"mv"` / `"motion"` |
 | **Images, E-Commerce, Posters, Anime & Wallpaper** | `list_skills(category="image")` + matching model spec (`system:GPTImagePromptOptimization`, `system:NanoBananaPromptOptimization`, `system:MiniMaxH3ImagePromptOptimization`, `system:WallpaperImageGen`, `system:WallpaperMotionGeneration`) |
+
+### Adapting In-Site `ref:*` Sensory Tool Mentions for External MCP / CLI
+
+Server-hosted `ref:*` crafts were authored for both FlowWall's in-site Flow Agent and external MCP/CLI agents. When a `ref:*` document references an in-site sensory helper not exposed on MCP, apply the direct MCP / local equivalent instead of calling an unregistered tool name:
+
+- `watch_video` / `look_at` → Inspect returned media URLs in your multimodal host, sample frames with local `ffmpeg`, or wire `referenceVideos` / `referenceImages` into a video-capable canvas `llm` node and read `read_node_output`.
+- `measure_media` / `listen` → Run local `ffprobe` / host audio inspection (duration, loudness, speech timing, beats) or inspect via a multimodal canvas `llm` node.
+- `grab_frame` / `split_by_cuts` → Extract exact boundary frames or cut clips locally via `ffmpeg` and upload via `flowwall-asset-bridge`, or trim directly in `composition` (`apply_video_edit`).
+- `check_production` / `check_clear_area` → Verify wiring, handles, text-safe areas, and overlays using `get_canvas(detail="full")`, `inspect_nodes`, and `preview_video_edit`.
+- `build_cut_subtitles` → Build aligned SRT text from measured clip timing into a `kind="text"` node connected to a `subtitle` node (or burn locally in Track A FFmpeg).
 
 ## References
 
