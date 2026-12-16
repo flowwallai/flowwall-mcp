@@ -4,6 +4,12 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.4] - 2026-12-16
+
+### Added
+- **Live-filtered Scenario × Cost × Moderation model routing**: Updated `flowwall-director-craft/references/model-routing-by-stage.md` to consume real-time `list_node_kinds().routing_recommendations` (automatically excluding disabled/retired models and promoting live fallbacks), benchmark native video costs at standard `720P`/`768P` (never `480P`), proactively recommend DetailX mode (`detailxEnabled="on"` + `detailxQuality="standard"`) for cost-sensitive HD/2K delivery, and route animation, cost-sensitive ads, image ideation vs. editing, and relaxed-moderation fallbacks dynamically.
+- **Kling 4.5 Preview 14-day draft-to-1080P & DetailX standard-vs-high guide**: Updated `flowwall-hybrid-finishing/references/detailx-and-draft.md` to document both Seedance 2.5 (7-day draft -> `1080P`/`4K`) and Kling 4.5 Preview (native `480P` 14-day draft -> `1080P`) via `seedance_draft_source_result_id`, plus the cost-saving built-in DetailX route.
+
 ## [0.1.3] - 2026-12-16
 
 ### Added

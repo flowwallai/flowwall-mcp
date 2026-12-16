@@ -4,22 +4,24 @@ Query `get_node_kind_details("video_upscale")`, `get_recipe("video_upscale_deliv
 
 ---
 
-## Path 1: Seedance Draft -> Final (`seedanceDraft`)
+## Path 1: Draft -> Final (`seedance_draft_source_result_id`)
 
-Best when iterating motion on flagship video models without burning full high-resolution credits on rejected takes.
+Best when iterating motion on flagship video models without burning full high-resolution credits on rejected takes (check live enabled models via `list_node_kinds` and `get_recipe("seedance_draft_to_final")`):
 
-1. Build or configure the `video` node with `controls={"seedanceDraft": "on", "resolution": "480P", "detailxEnabled": "off", ...}` (avoid combining `seedanceDraft="on"` with `detailxEnabled="on"` or `longVideo`).
+1. **Draft stage**:
+   - On `seedance_2_5` (7-day draft -> `1080P` or native `4K`): configure `controls={"seedanceDraft": "on", "resolution": "480P", "detailxEnabled": "off", ...}` (avoid combining `seedanceDraft="on"` with `detailxEnabled="on"` or `longVideo`).
+   - On `kling_4_5_preview` (14-day draft -> `1080P`): configure `controls={"resolution": "480P", "detailxEnabled": "off", ...}` (native 480P automatically creates a 14-day upgradeable draft).
 2. Estimate with `estimate_run_cost` and run the draft.
 3. Inspect `get_run_status` (or `inspect_nodes(include=["versions"])`) to capture `generation_result_id` and confirm `seedance_draft_can_finalize == true`.
-4. After user approval, call `estimate_run_cost(..., seedance_draft_source_result_id=<id>, seedance_draft_resolution_tier="1080P"|"4K")`, then `run_nodes(..., scope="current", seedance_draft_source_result_id=<id>, seedance_draft_resolution_tier="1080P"|"4K")`.
+4. After user approval, call `estimate_run_cost(..., seedance_draft_source_result_id=<id>, seedance_draft_resolution_tier="1080P"|"4K")`, then `run_nodes(..., scope="current", seedance_draft_source_result_id=<id>, seedance_draft_resolution_tier="1080P"|"4K")` (use `"1080P"` for `kling_4_5_preview`).
 
 ---
 
-## Path 2: Native 4K vs. Built-In DetailX on Video Generation
+## Path 2: Native HD/4K vs. Built-In DetailX (Primary Cost-Saving HD Route)
 
 - Check `resolution_options_by_control` in `get_node_kind_details("video", <model>)`.
-- **Native 4K**: Pass `controls={"resolution": "4K", "detailxEnabled": "off"}` explicitly so built-in enhancement does not override native 4K routing.
-- **Built-In DetailX**: Pass `controls={"detailxEnabled": "on", "detailxQuality": "standard"|...}` alongside a supported DetailX resolution (`1K`/`2K`/`4K`) for two-stage generation + temporal super-resolution and smooth frame interpolation in a single node.
+- **Built-In DetailX for cost-sensitive HD/2K/4K**: Pass `controls={"detailxEnabled": "on", "detailxQuality": "standard", "resolution": "1K"|"2K"}` — this runs two-stage generation + DetailX super-resolution/48fps and is routinely **substantially cheaper than native 720P/1080P** across major video models (compare live quotes with `estimate_run_cost`). Switch `detailxQuality` to `"high"` when maximum texture fidelity matters more than budget.
+- **Native 4K**: Pass `controls={"resolution": "4K", "detailxEnabled": "off"}` explicitly so built-in enhancement does not override native 4K routing. Best for clean flagship renders after draft approval.
 
 ---
 

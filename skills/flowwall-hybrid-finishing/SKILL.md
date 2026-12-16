@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp); optional local ffmpeg/ffprobe for Track A unattended assembly
 metadata:
   author: flowwallai
-  version: "0.1.3"
+  version: "0.1.4"
 ---
 
 # FlowWall Hybrid Finishing

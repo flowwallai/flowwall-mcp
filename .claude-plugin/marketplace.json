@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Official FlowWall AI MCP server and active Agent Skills for visual AI video workflows and batch production.",
-    "version": "0.1.3"
+    "version": "0.1.4"
   },
   "plugins": [
     {
       "name": "flowwall",
       "source": "./",
-      "version": "0.1.3",
+      "version": "0.1.4",
       "description": "Connect to FlowWall remote MCP and install 6 active Agent Skills for AI video direction, visual canvas engineering, media prep, audio/voice routing, hybrid finishing, and batch production."
     }
   ]
