@@ -4,6 +4,14 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-16
+
+### Added
+- **Full-scenario proactive domain craft & storyboard/script routing**: Added a scenario lookup table in `flowwall-director-craft` plus targeted craft references in `flowwall-audio-voice-studio` (`ref:voiceover-direction`, `ref:voice-clone-workflow`, `ref:asmr-ambient-audio`, `system:VideoAnalysis`) and `flowwall-hybrid-finishing` (`ref:short-film-qc-repair`) so MCP agents proactively discover and load server-hosted `system:*`, `ref:*`, and `pack:*` skills for scripts, storyboards, video breakdowns/remakes, character sheets, ads/TVC, short drama, UGC, explainers, MV, posters/e-commerce, audio direction, and film QC.
+
+### Changed
+- **GitHub-native CLI install references**: Updated `packages/README.md` to install `@flowwall/cli` directly from `github:flowwallai/flowwall-cli` and GitHub Releases tarballs without requiring npmjs publishing.
+
 ## [0.1.1] - 2026-12-15
 
 ### Changed

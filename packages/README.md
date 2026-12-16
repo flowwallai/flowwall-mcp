@@ -3,7 +3,7 @@
 The official lightweight FlowWall CLI (`@flowwall/cli`, binaries `flowwall` and `fw`) has graduated to its dedicated standalone open-source repository:
 
 - **GitHub Repository**: [`flowwallai/flowwall-cli`](https://github.com/flowwallai/flowwall-cli)
-- **Install**: `npm install -g @flowwall/cli`
+- **Install (GitHub-native, no npm registry required)**: `npm install -g github:flowwallai/flowwall-cli` (or prebuilt GitHub Release tarball `https://github.com/flowwallai/flowwall-cli/releases/latest/download/flowwall-cli.tgz`)
 - **Landing Page**: [FlowWall CLI](https://www.flowwall.ai/cli)
 
 ## Relationship with Skill Helper Scripts

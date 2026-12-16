@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # FlowWall Audio & Voice Studio
@@ -19,8 +19,8 @@ Pick the right audio engine every time, bind voices without field-placement bugs
 
 ## Live Server Knowledge & Updates
 
-1. Always verify active audio/voice models, `system:doubao-audio-prompt-polish`, public voices (`list_tts_voices`), and saved/community voices (`list_my_voices`) at runtime.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before updating local skills.
+1. Always verify active audio/voice models, public voices (`list_tts_voices`), and saved/community voices (`list_my_voices`) at runtime, and proactively load matching audio skills via `get_skill` when relevant: `system:doubao-audio-prompt-polish` (audio prompt craft), `system:VideoAnalysis` (video-to-music/SFX cues), `ref:voiceover-direction` (voice casting & pacing), `ref:voice-clone-workflow`, and `ref:asmr-ambient-audio`.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before updating local skills.
 
 ---
 

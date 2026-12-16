@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # FlowWall Director Craft
@@ -24,8 +24,8 @@ Design FlowWall productions like a director building a visual pipeline, not a pr
 
 ## Live Server Knowledge & Updates
 
-1. Always query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills(category="model")` + `get_skill("system:...")`, and `estimate_run_cost` at runtime instead of relying on memory.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.1`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
+1. Always query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills(category=..., query=...)` + `get_skill(...)`, and `estimate_run_cost` at runtime instead of relying on memory.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
 
 ---
 
@@ -84,6 +84,20 @@ Do not treat model selection as one-size-fits-all. Pick models by **current task
 3. Inspect exact ports and parameter constraints with `get_node_kind_details(kind, model)`.
 4. Load the model's current prompt rules via `get_skill("system:...")` before finalizing any non-trivial prompt.
 5. For complex multi-shot or video jobs, verify costs via `estimate_run_cost` before execution and validate visual output on a single pilot unit before scaling up.
+
+## 5. Proactive Craft, Script & Storyboard Skill Lookup
+
+Do NOT write scripts, storyboards, video breakdowns, character sheets, or specialized genre briefs from scratch when a dedicated FlowWall craft exists on the server. Before drafting, load the matching `system:*` / `ref:*` / `pack:*` skill(s) via `get_skill` (or discover more with `list_skills(category=..., query=...)` using English or Chinese keywords):
+
+| Creator Scenario | Proactive Server Skill Lookup (`get_skill` / `list_skills`) |
+| :--- | :--- |
+| **Scripts & Storyboards** (drama script, N-grid storyboard, shot units, shot upgrade, camera language) | `ref:short-drama-series-bible`, `ref:n-grid-storyboard-from-script`, `ref:script-to-video-units`, `ref:shot-language-upgrader`, `ref:camera-language-designer`, `system:StoryboardScriptSpec` (script/storyboard draft -> Seedance prompt), `pack:short-drama-story-and-shot-library` |
+| **Reference-Video Breakdown & Viral Remake** | `system:VideoShotBreakdown`, `ref:viral-video-replicator`, `ref:video-deconstruction-report` |
+| **Character / Scene / Style Anchors** | `ref:character-reference-sheet`, `ref:character-scene-master-sheet`, `ref:script-visual-asset-groups`, `ref:film-shot-style-cards`, `pack:visual-style-library` |
+| **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
+| **Ads / TVC / Product & App Launch** | `list_skills(category="ads")` (e.g. `ref:product-brief-promo-video`, `ref:minimalist-product-ad`, `ref:software-product-promo-film`, `ref:typography-product-tvc`) |
+| **Short Drama / Animation / UGC / Explainer / MV / Motion** | `list_skills(category="drama")` / `"animation"` / `"ugc"` / `"explainer"` / `"mv"` / `"motion"` |
+| **Images, E-Commerce, Posters, Anime & Wallpaper** | `list_skills(category="image")` + matching model spec (`system:GPTImagePromptOptimization`, `system:NanoBananaPromptOptimization`, `system:MiniMaxH3ImagePromptOptimization`, `system:WallpaperImageGen`, `system:WallpaperMotionGeneration`) |
 
 ## References
 
