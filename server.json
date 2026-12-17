@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "ai.flowwall/flowwall-mcp",
+  "name": "io.github.flowwallai/flowwall-mcp",
   "title": "FlowWall AI",
   "description": "Visual AI video workflow canvas, DetailX 4K/60fps upscaling, audio studio, and code animation MCP.",
   "version": "0.1.4",

@@ -111,7 +111,7 @@ See [examples/ecommerce-batch-csv/](examples/ecommerce-batch-csv/README.md) for 
 
 | Registry / Ecosystem | Manifest / Entry Point | Purpose |
 | :--- | :--- | :--- |
-| **Official MCP Registry** | [`server.json`](server.json) (`ai.flowwall/flowwall-mcp`) | Remote Streamable HTTP server discovery (`https://www.flowwall.ai/api/mcp`) |
+| **Official MCP Registry** | [`server.json`](server.json) (`io.github.flowwallai/flowwall-mcp`) | Remote Streamable HTTP server discovery (`https://www.flowwall.ai/api/mcp`) |
 | **Claude Code Plugin Marketplace** | [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json) &amp; [`.claude-plugin/plugin.json`](.claude-plugin/plugin.json) | One-step install (`flowwall@flowwallai`) bundling remote MCP + all 6 skills + auto-update |
 | **`skills.sh` / `gh skill` / `agentskills.io`** | [`skills/*/SKILL.md`](skills/) | Cross-agent skill installation (`npx skills add` / `gh skill install`) |
 | **Glama** | [`glama.json`](glama.json) | Open-source MCP repository ownership verification |
