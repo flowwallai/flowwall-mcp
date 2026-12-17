@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.5] - 2026-12-17
+
+### Added
+- **Kling 4.5 first/last-frame & matched keyframe-pair routing**: Updated `flowwall-director-craft` (`SKILL.md` and `references/model-routing-by-stage.md`) with explicit two-track video reference routing separating multi-reference models from first/last-frame-first `kling_4_5_preview`, adding 1-hop server craft lookups for `ref:kling45-first-last-frame-studio` (7 transition choreography patterns, boundary-frame relay, and 480P->1080P draft-to-final), `ref:first-last-frame-storyboard-images` (approved start-frame to end-frame derivation & 3x3 camera control sheets), and `system:Kling45ActionTensionOptimization` / `ref:kling45-action-tension` / `pack:kling45-action-tension-playbooks`.
+
 ## [0.1.4] - 2026-12-16
 
 ### Added

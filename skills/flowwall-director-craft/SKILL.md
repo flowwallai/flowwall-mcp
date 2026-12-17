@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # FlowWall Director Craft
@@ -53,12 +53,11 @@ In a visual workflow canvas, consistency comes from **graph topology**, not repe
    - **Scene / Environment Anchors**: Establish recurring locations before generating individual shots.
 2. **Generate Storyboard Frames Before Expensive Video**: When shots require complex multi-subject staging or precise camera framing, compose a storyboard still first using the Style + Subject + Scene anchors, inspect it, and only then animate it.
 3. **Choose the Right Video Reference Mode** (always verify exact handles via `get_node_kind_details("video", <model>)`):
-   - **Default to all-purpose `references` mode** (`seedanceReferenceMode="references"` or equivalent) for new shots where subjects, props, or composition references collaborate freely.
-   - **Use `frames` mode (`startFrame` / `endFrame`) ONLY when**:
-     1. Exact opening pose/framing (`startFrame`) or exact ending state (`endFrame`) is mandatory,
-     2. Continuing seamlessly from the final frame of a prior shot, or
-     3. Generating a seamless loop by wiring the **same image** into both `startFrame` and `endFrame` (check `get_recipe("seamless_loop_video")`).
-   - Never assume an image should automatically go to `startFrame`; verify the model's `feature_modes` first.
+   - **Multi-reference models (`seedanceReferenceMode="references"` or equivalent)**: Default to all-purpose `references` mode for new shots where subjects, props, or composition references collaborate freely.
+   - **First/Last-Frame-First models (`kling_4_5_preview`) & strict endpoint shots (`frames` mode: `startFrame` / `endFrame`)**:
+     - `kling_4_5_preview` (3–45s native audio, 480P 14-day draft -> 1080P final or DetailX 1K/2K) exposes ONLY `startFrame` / `endFrame` / `prompt` (no omni/video/audio `references` port; `endFrame` requires `startFrame`). Load `ref:first-last-frame-storyboard-images` to derive a matched `endFrame` from an approved `startFrame` (never generate two independent images), then follow `ref:kling45-first-last-frame-studio` for transition choreography, boundary-frame relay extensions, and draft-to-final approval.
+     - Use `frames` mode (`startFrame` / `endFrame`) on multi-mode models when: (1) exact opening pose/framing (`startFrame`) or exact ending state (`endFrame`) is mandatory, (2) continuing seamlessly from the final frame of a prior shot, or (3) generating a seamless loop by wiring the **same image** into both `startFrame` and `endFrame` (check `get_recipe("seamless_loop_video")`).
+   - Never force a pure appearance reference image into `startFrame` to accommodate a frames-only model — route multi-asset or video-editing shots to a model that supports `references` / `videoEdit` instead.
 
 ---
 
@@ -91,10 +90,10 @@ Do NOT write scripts, storyboards, video breakdowns, character sheets, or specia
 
 | Creator Scenario | Proactive Server Skill Lookup (`get_skill` / `list_skills`) |
 | :--- | :--- |
-| **Scripts & Storyboards** (drama script, N-grid storyboard, shot units, shot upgrade, camera language) | `ref:short-drama-series-bible`, `ref:n-grid-storyboard-from-script`, `ref:script-to-video-units`, `ref:shot-language-upgrader`, `ref:camera-language-designer`, `system:StoryboardScriptSpec` (script/storyboard draft -> Seedance prompt), `pack:short-drama-story-and-shot-library` |
+| **Scripts & Storyboards** (drama script, N-grid storyboard, matched start/end keyframe pairs, shot units, shot upgrade, camera language) | `ref:short-drama-series-bible`, `ref:n-grid-storyboard-from-script`, `ref:first-last-frame-storyboard-images` (start/end keyframe image pair derivation & 3x3 camera control sheets), `ref:script-to-video-units`, `ref:shot-language-upgrader`, `ref:camera-language-designer`, `system:StoryboardScriptSpec` (script/storyboard draft -> Seedance prompt), `pack:short-drama-story-and-shot-library` |
 | **Reference-Video Breakdown & Viral Remake** | `system:VideoShotBreakdown`, `ref:viral-video-replicator`, `ref:video-deconstruction-report` |
 | **Character / Scene / Style Anchors** | `ref:character-reference-sheet`, `ref:character-scene-master-sheet`, `ref:script-visual-asset-groups`, `ref:film-shot-style-cards`, `pack:visual-style-library` |
-| **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `system:Kling40PromptOptimization`, `system:Wan30HappyWanPromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
+| **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `system:Kling40PromptOptimization` (general Kling 4.5/4.0), `ref:kling45-first-last-frame-studio` (Kling 4.5 first/last-frame choreography, 480P->1080P draft-to-final & boundary-frame relay), `system:Kling45ActionTensionOptimization` + `ref:kling45-action-tension` + `pack:kling45-action-tension-playbooks` (Kling 4.5 high-tension action/fight/chase/impact/ink transitions), `system:Wan30HappyWanPromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
 | **Ads / TVC / Product & App Launch** | `list_skills(category="ads")` (e.g. `ref:product-brief-promo-video`, `ref:minimalist-product-ad`, `ref:software-product-promo-film`, `ref:typography-product-tvc`) |
 | **Short Drama / Animation / UGC / Explainer / MV / Motion** | `list_skills(category="drama")` / `"animation"` / `"ugc"` / `"explainer"` / `"mv"` / `"motion"` |
 | **Images, E-Commerce, Posters, Anime & Wallpaper** | `list_skills(category="image")` + matching model spec (`system:GPTImagePromptOptimization`, `system:NanoBananaPromptOptimization`, `system:MiniMaxH3ImagePromptOptimization`, `system:WallpaperImageGen`, `system:WallpaperMotionGeneration`) |

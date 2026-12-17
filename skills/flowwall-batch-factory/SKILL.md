@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp) and Python 3 stdlib for scripts/validate_manifest.py
 metadata:
   author: flowwallai
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # FlowWall Batch Factory

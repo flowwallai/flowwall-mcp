@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp), Python 3 stdlib for helper scripts, and optional ffmpeg/ffprobe for local transcoding or trimming
 metadata:
   author: flowwallai
-  version: "0.1.4"
+  version: "0.1.5"
 ---
 
 # FlowWall Asset Bridge
