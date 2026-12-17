@@ -36,10 +36,19 @@ def _collect_versions() -> dict[str, str]:
         (REPO_ROOT / "manifests/mcp-contract.json").read_text(encoding="utf-8")
     ).get("version", "")
 
+    readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
+    rm = re.search(r"img\.shields\.io/badge/version-([0-9]+\.[0-9]+\.[0-9]+)-blue\.svg", readme)
+    if rm:
+        found["README.md#badge"] = rm.group(1)
+
     for skill_md in sorted((REPO_ROOT / "skills").glob("*/SKILL.md")):
         text = skill_md.read_text(encoding="utf-8")
+        rel = skill_md.relative_to(REPO_ROOT).as_posix()
         m = re.search(r'(?m)^\s+version:\s*["\']?([^"\'\r\n]+)["\']?\s*$', text)
-        found[skill_md.relative_to(REPO_ROOT).as_posix()] = m.group(1).strip() if m else ""
+        found[rel] = m.group(1).strip() if m else ""
+        inline_m = re.search(r"newer `recommended_skills_version` than `([0-9]+\.[0-9]+\.[0-9]+)`", text)
+        if inline_m:
+            found[f"{rel}#inline"] = inline_m.group(1)
     return found
 
 
@@ -68,6 +77,23 @@ def bump_all(new_version: str) -> list[str]:
     mkt_path.write_text(json.dumps(mkt, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     updated.append(".claude-plugin/marketplace.json")
 
+    readme_path = REPO_ROOT / "README.md"
+    if readme_path.is_file():
+        readme_raw = readme_path.read_text(encoding="utf-8")
+        readme_new = re.sub(
+            r"(img\.shields\.io/badge/version-)[0-9]+\.[0-9]+\.[0-9]+(-blue\.svg)",
+            rf"\g<1>{new_version}\g<2>",
+            readme_raw,
+        )
+        readme_new = re.sub(
+            r'(alt="Version )[0-9]+\.[0-9]+\.[0-9]+(")',
+            rf"\g<1>{new_version}\g<2>",
+            readme_new,
+        )
+        if readme_new != readme_raw:
+            readme_path.write_text(readme_new, encoding="utf-8", newline="\n")
+            updated.append("README.md")
+
     for skill_md in sorted((REPO_ROOT / "skills").glob("*/SKILL.md")):
         raw = skill_md.read_text(encoding="utf-8")
         new_raw, count = re.subn(
@@ -78,7 +104,12 @@ def bump_all(new_version: str) -> list[str]:
         )
         if count != 1:
             raise RuntimeError(f"Could not update metadata.version in {skill_md}")
-        skill_md.write_text(new_raw, encoding="utf-8")
+        new_raw = re.sub(
+            r"(newer `recommended_skills_version` than `)[0-9]+\.[0-9]+\.[0-9]+(`)",
+            rf"\g<1>{new_version}\g<2>",
+            new_raw,
+        )
+        skill_md.write_text(new_raw, encoding="utf-8", newline="\n")
         updated.append(skill_md.relative_to(REPO_ROOT).as_posix())
 
     return updated

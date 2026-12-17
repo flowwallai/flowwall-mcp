@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
 
 ---
 

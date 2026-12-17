@@ -20,7 +20,7 @@ Get local and remote media into FlowWall safely on the first attempt — compres
 ## Live Server Knowledge & Updates
 
 1. Query live model limits via `get_node_kind_details(kind, model)` and always pass `for_model` to `import_asset`, `confirm_asset_upload`, or `open_upload_panel`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
 
 ---
 

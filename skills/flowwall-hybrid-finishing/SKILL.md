@@ -20,7 +20,7 @@ Choose the finishing path that fits your delivery constraint: **local unattended
 ## Live Server Knowledge & Updates
 
 1. Query live `get_node_kind_details("video_upscale")`, `get_recipe("video_upscale_delivery")`, `get_code_animation_guide()`, `list_subtitle_styles()`, and `estimate_run_cost` before rendering; load `get_skill("ref:short-film-qc-repair")` when running delivery quality checks or minimal clip repairs.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
 
 ---
 

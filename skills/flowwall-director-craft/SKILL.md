@@ -25,7 +25,7 @@ Design FlowWall productions like a director building a visual pipeline, not a pr
 ## Live Server Knowledge & Updates
 
 1. Always query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills(category=..., query=...)` + `get_skill(...)`, and `estimate_run_cost` at runtime instead of relying on memory.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.2`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
 
 ---
 
