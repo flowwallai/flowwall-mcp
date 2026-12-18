@@ -75,6 +75,7 @@ Client-specific guides:
 [Antigravity](clients/antigravity.md) &middot;
 [OpenAI Codex](clients/codex.md) &middot;
 [Cursor](clients/cursor.md) &middot;
+[Cline (`llms-install.md`)](llms-install.md) &middot;
 [OpenClaw](clients/openclaw.md)
 
 ---
@@ -128,6 +129,8 @@ flowwall-mcp/
 ├── glama.json                   # Glama repository ownership verification
 ├── smithery.yaml                # Smithery remote HTTP catalog manifest
 ├── .mcp.json                    # Repo-scoped remote MCP declaration (type: "http")
+├── llms-install.md              # Agent-driven setup instructions for Cline & MCP clients
+├── assets/                      # Marketplace icon assets (400x400 PNG)
 ├── .claude-plugin/              # Claude Code plugin.json & marketplace.json
 ├── skills/                      # Six agentskills.io skills + zero-dependency stdlib helpers
 ├── clients/                     # Copy-ready setup guides for major AI coding agents
