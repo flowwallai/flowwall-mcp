@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp), Python 3 stdlib for helper scripts, and optional ffmpeg/ffprobe for local transcoding or trimming
 metadata:
   author: flowwallai
-  version: "0.1.6"
+  version: "0.1.7"
 ---
 
 # FlowWall Asset Bridge
@@ -20,7 +20,7 @@ Get local and remote media into FlowWall safely on the first attempt — compres
 ## Live Server Knowledge & Updates
 
 1. Query live model limits via `get_node_kind_details(kind, model)` and always pass `for_model` to `import_asset`, `confirm_asset_upload`, or `open_upload_panel`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.6`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.7`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -28,6 +28,7 @@ Get local and remote media into FlowWall safely on the first attempt — compres
 
 1. **Public HTTPS Media URL -> `import_asset(url, filename?, for_model=...)`**
    - Costs `0 credits`. Server fetches public HTTPS URLs only (max 3 redirects, max 200 MB; rejects private/loopback IPs).
+   - **Pacing**: When importing multiple public URLs, dispatch sequentially (at most 1–2 concurrent `import_asset` calls with ~2s spacing) rather than firing a large parallel burst, honoring `retry_after` if `generation_rate_limited` is returned.
 2. **Readable Local Workspace File(s) -> Pre-Check + Relay Upload**
    - **Check existing assets first** (`list_my_assets`) or a local batch cache so identical files are not uploaded repeatedly.
    - **Pre-inspect and prepare locally** if needed (Section 2).

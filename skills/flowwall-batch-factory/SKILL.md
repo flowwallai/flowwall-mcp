@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp) and Python 3 stdlib for scripts/validate_manifest.py
 metadata:
   author: flowwallai
-  version: "0.1.6"
+  version: "0.1.7"
 ---
 
 # FlowWall Batch Factory
@@ -20,7 +20,7 @@ Scale one proven creative workflow into 10–100+ consistent outputs without dup
 ## Live Server Knowledge & Updates
 
 1. Always check live batch costs with `estimate_run_cost` or `estimate_template_cost` against `get_credit_balance()` before dispatching paid runs.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.6`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.7`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -59,13 +59,14 @@ Because FlowWall MCP currently does not expose remote run-listing or run-cancell
 1. Run **Row 1 only** (or 1 draft preview) and inspect outputs with the user.
 2. Call `estimate_run_cost` on the remaining selected batch nodes (`scope="selected"`) and compare against `get_credit_balance()`. Do NOT start paid batch chunks until approved.
 
-### Step 4 — Concurrency-Safe Chunked Dispatch
-- **Pack lanes inside ONE `run_nodes` call per chunk** using `scope="selected"` and `selected_node_ids=[...]` (pointing `node_id` at an active selected node), rather than firing N back-to-back `run_nodes` calls:
-  - Within a single `run_nodes`, server workers naturally queue intra-run parallelism above your concurrency limit (`concurrency: {active, limit}`).
-  - Firing N separate rapid `run_nodes` calls triggers `429 generation_concurrency_limit_reached` or `429 generation_rate_limited`.
-- **Keep chunks moderate (4–8 lanes per `run_nodes` call)** because every runnable node in a run checks submission rate-limit tokens upfront.
-- If `429` or `503 generation_backlog_high` occurs, pause for the returned `retry_after` seconds — never tight-loop retry.
-- Poll `get_run_status(flow_id, run_id)` quietly per active chunk until terminal (`completed`, `partial_failed`, `failed`, `cancelled`).
+### Step 4 — Paced & Concurrency-Safe Chunked Dispatch
+- **NEVER emit parallel burst calls in a single turn**: Firing 3+ parallel `generate_image`, `generate_video`, `upscale_video`, `generate_speech`, `generate_music`, `chat_llm`, `import_asset`, or separate `run_nodes` calls triggers server pacing (`generation_rate_limited`) and in-flight caps (`generation_concurrency_limit_reached`).
+- **Batch node placement cleanly**: Materialize multiple lanes onto the batch canvas in consolidated `add_nodes` calls (or space per-row `add_nodes` calls sequentially) rather than flooding dozens of parallel canvas mutations.
+- **Pack 4–6 lanes inside ONE `run_nodes` call per chunk** using `scope="selected"` and `selected_node_ids=[...]` (pointing `node_id` at an active selected node), rather than firing N back-to-back `run_nodes` calls:
+  - Within a single `run_nodes`, server workers automatically stagger dispatch waves (~1.5s spacing per pair) and queue intra-run parallelism safely within your concurrency limit (`concurrency: {active, limit}`).
+  - Wait for the active chunk to reach a terminal state and leave a **~2s inter-chunk pause** before dispatching the next chunk so pending + processing tasks drain cleanly.
+- **Poll sparsely**: UI progress cards refresh automatically; poll `get_run_status(flow_id, run_id)` every **8–10s** for image/audio chunks and **15–30s** for video/upscale chunks until terminal (`completed`, `partial_failed`, `failed`, `cancelled`).
+- If `generation_rate_limited`, `generation_concurrency_limit_reached`, or `generation_backlog_high` occurs, pause strictly for the returned `retry_after` seconds — never tight-loop retry.
 
 ### Step 5 — Headless Cloud Stop & Local Finishing Split
 - **Best for 100% unattended batches**: End cloud execution at server-side headless nodes (`image`, `video`, `video_upscale`, `tts`, `music`, `audio_generation`) and hand completed `output_urls` from `batch-manifest.json` directly to **`flowwall-hybrid-finishing` Track A** (local FFmpeg batch assembly).

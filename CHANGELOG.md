@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.7] - 2026-12-20
+
+### Changed
+- **Server-aligned anti-burst pacing, staggered batch chunking, and sparse polling guidance**: Updated `flowwall-batch-factory` (`SKILL.md`) and `flowwall-asset-bridge` (`SKILL.md`) to align with FlowWall MCP's server-side GCRA burst pacing, pending-plus-processing in-flight caps, staggered intra-run wave dispatch, and 3-second status polling cache — forbidding multi-call parallel bursts in one turn, packing 4–6 lanes into a single `run_nodes(scope="selected")` call with ~2s inter-chunk pauses, spacing sequential `import_asset` calls, and polling `get_run_status` sparsely (~8–10s for images/audio, ~15–30s for video).
+
 ## [0.1.6] - 2026-12-20
 
 ### Added

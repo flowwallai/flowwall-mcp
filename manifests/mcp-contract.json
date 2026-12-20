@@ -1,5 +1,5 @@
 {
-  "version": "0.1.6",
+  "version": "0.1.7",
   "endpoint": "https://www.flowwall.ai/api/mcp",
   "transport": "streamable-http",
   "tools": [
