@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp); optional local ffmpeg/ffprobe for Track A unattended assembly
 metadata:
   author: flowwallai
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # FlowWall Hybrid Finishing
@@ -20,7 +20,7 @@ Choose the finishing path that fits your delivery constraint: **local unattended
 ## Live Server Knowledge & Updates
 
 1. Query live `get_node_kind_details("video_upscale")`, `get_recipe("video_upscale_delivery")`, `get_code_animation_guide()`, `list_subtitle_styles()`, and `estimate_run_cost` before rendering; load `get_skill("ref:short-film-qc-repair")` when running delivery quality checks or minimal clip repairs.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.6`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -44,11 +44,12 @@ Keep the final timeline inside a FlowWall `composition` node whenever the user w
 
 ## 2. Clarity & Frame-Rate Upgrade Rules
 
-- **Never mistake `upscale_image` for an automated tool**: `upscale_image` only returns a website form `open_url` (`awaiting_user_confirmation`, `0 credits`). For automated pipelines, use high-res `image` models or DetailX `video_upscale`.
+- **Never mistake `upscale_image` for an automated tool**: `upscale_image` only returns a website form `open_url` (`awaiting_user_confirmation`, `0 credits`). For automated pipelines, use high-res `image` models or DetailX (`upscale_video` / `video_upscale`).
 - **Match upgrade method to source state** (see [references/detailx-and-draft.md](references/detailx-and-draft.md), MCP: `get_skill("mcp:flowwall-hybrid-finishing/detailx-and-draft")`):
   - **Approved draft video (`seedanceDraft`)** -> finalize via `seedance_draft_source_result_id` (`1080P` or native `4K`).
   - **New video requiring one-step enhancement** -> set `detailxEnabled="on"` on supporting video models.
-  - **Existing footage or assembled shots** -> wire into `video_upscale` (DetailX Plus / Professional / Cinema, or `frame_interpolation` when clarity is already crisp); match target resolution to source (`<=480P` -> `1K`, `>=720P` -> `4K`) and default to `60fps`. Always call `estimate_run_cost` before running DetailX.
+  - **Single clip from `generate_video` or uploaded footage (no canvas needed)** -> call `upscale_video(generation_id=...)` or `upscale_video(video_url=...)` directly and poll `get_generation_status`; the enhanced clip stays in the same website Images/Videos page session without creating a throwaway canvas.
+  - **Existing footage inside a multi-shot / reusable workflow** -> wire into a canvas `video_upscale` node (DetailX Plus / Professional / Cinema, or `frame_interpolation` when clarity is already crisp); match target resolution to source (`<=480P` -> `1K`, `>=720P` -> `4K`) and default to `60fps` (`24fps`/`-1` for 2D anime or cinema). Always call `estimate_run_cost` before running canvas DetailX.
 
 ---
 

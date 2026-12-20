@@ -224,8 +224,8 @@ def check_manifests(expected_version: str) -> tuple[list[str], set[str], set[str
         if contract.get("version") != expected_version:
             errors.append(f"mcp-contract.json version {contract.get('version')!r} != VERSION {expected_version!r}")
         tools = contract.get("tools") or []
-        if len(tools) != 64:
-            errors.append(f"mcp-contract.json expected 64 tools, found {len(tools)}.")
+        if len(tools) != 65:
+            errors.append(f"mcp-contract.json expected 65 tools, found {len(tools)}.")
         valid_tools = {str(t) for t in tools}
         valid_error_codes = {str(e) for e in (contract.get("error_codes") or [])}
 

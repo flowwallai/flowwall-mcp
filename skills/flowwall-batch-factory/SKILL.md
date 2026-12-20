@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp) and Python 3 stdlib for scripts/validate_manifest.py
 metadata:
   author: flowwallai
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # FlowWall Batch Factory
@@ -20,7 +20,7 @@ Scale one proven creative workflow into 10–100+ consistent outputs without dup
 ## Live Server Knowledge & Updates
 
 1. Always check live batch costs with `estimate_run_cost` or `estimate_template_cost` against `get_credit_balance()` before dispatching paid runs.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.6`, finish your turn and ask before updating local skills.
 
 ---
 

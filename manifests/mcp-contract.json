@@ -1,5 +1,5 @@
 {
-  "version": "0.1.5",
+  "version": "0.1.6",
   "endpoint": "https://www.flowwall.ai/api/mcp",
   "transport": "streamable-http",
   "tools": [
@@ -36,6 +36,7 @@
     "get_run_status",
     "generate_image",
     "generate_video",
+    "upscale_video",
     "get_generation_status",
     "list_my_generations",
     "estimate_run_cost",

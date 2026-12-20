@@ -4,6 +4,12 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] - 2026-12-20
+
+### Added
+- **Direct `upscale_video` MCP tool & contract parity**: Registered `upscale_video` in `manifests/mcp-contract.json` and updated `flowwall-hybrid-finishing` (`SKILL.md` and `references/detailx-and-draft.md`) so single-clip DetailX upscaling and frame interpolation can continue directly inside the website Images/Videos page session (`upscale_video` + `get_generation_status`) without creating a throwaway canvas, reserving canvas `video_upscale` nodes for multi-shot and reusable pipelines.
+- **Whole-group movement guidance**: Updated `flowwall-canvas-architect` (`SKILL.md` and `references/canvas-invariants.md`) to move grouped canvas sections directly by their group node ID via `move_nodes` / `update_nodes` (automatically translating all member nodes together) rather than moving individual member nodes one by one.
+
 ## [0.1.5] - 2026-12-17
 
 ### Added

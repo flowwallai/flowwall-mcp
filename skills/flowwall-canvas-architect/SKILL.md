@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.5"
+  version: "0.1.6"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.5`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.6`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -42,6 +42,7 @@ Always omit `x`/`y` on `add_nodes` and pass `edges` in the same call so the serv
 ```
 
 - **Group by logical stage**: Use `group_nodes` to wrap related zones (for example `"01 Global Anchors"`, `"02 Prompt Brains"`, `"03 Keyframes"`, `"04 Video Shots"`).
+- **Move groups, not individual members**: To reposition grouped nodes on the canvas, pass the **group node ID** directly to `move_nodes` (or `update_nodes` with `x`/`y`) — all member nodes inside that group automatically translate together by the same offset. Do NOT reposition grouped member nodes one by one.
 - **Automatic sibling grids**: Name parallel sibling nodes with a shared prefix and numeric index (`shot-1`, `shot-2`, `shot-3`, `shot-4`...) so 4+ siblings auto-pack into tidy grids.
 - **Defer `composition` attachment**: Build, inspect, and accept upstream visual/audio assets before attaching `composition` at the right edge when canvas-level timeline assembly is desired.
 - **Widget Card Hygiene**: Call `get_canvas_preview(flow_id)` **at most ONCE** after laying out or materially restructuring a canvas (every call renders a new chat card), and always share the clickable `canvas_url` with the user. Use `get_canvas` (`detail="compact"` default) and `inspect_nodes` for silent internal reads.

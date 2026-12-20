@@ -25,7 +25,8 @@ Query `list_node_kinds()` for the live catalog. Note the UI-derived node distinc
   - **When building parallel reusable lanes or batch templates**, explicitly pass `share_prompts=False` so node counts and IDs stay strictly 1-to-1 with your manifest.
 - **`client_ref` replayability**: Pass a deterministic `client_ref` per node in `add_nodes` so retrying a timed-out call returns the existing node cleanly instead of duplicating nodes.
 - **Auto-layout vs. explicit coordinates**: Omit `x`/`y` for server column placement. Passing `x`/`y` pins those nodes manually (only nudged downward if overlapping neighbors) unless `auto_arrange=True` is passed.
-- **`arrange_canvas` restraint**: By default `arrange_canvas(flow_id)` only tidies your recent MCP batch; pass `whole_canvas=True` **only** if the user asks to rearrange the entire canvas (it moves user-placed nodes).
+- **Move grouped blocks via the group ID**: Passing a `group` node ID to `move_nodes` (or `update_nodes` with `x`/`y`) automatically translates the group frame and all its member nodes together by `(dx, dy)` while preserving internal layout (including grid groups). Never move grouped member nodes one by one when repositioning a group.
+- **`arrange_canvas` restraint**: By default `arrange_canvas(flow_id)` only tidies your recent MCP batch; pass `node_ids` (node or group IDs) for targeted tidying, or `whole_canvas=True` **only** if the user asks to rearrange the entire canvas (it moves user-placed nodes).
 
 ## 4. `update_nodes` & Optimistic Concurrency
 
@@ -39,7 +40,7 @@ Query `list_node_kinds()` for the live catalog. Note the UI-derived node distinc
 ## 5. Non-Executing Tools & Card Deduplication
 
 - **`upscale_image` does NOT run enhancement**: It only builds a prefilled website confirmation link (`awaiting_user_confirmation`, `0 credits`). Never tell the user an image is queued for enhancement after calling `upscale_image`. For automated pipelines, use `image` generation models or `video_upscale` (DetailX).
-- **Avoid double cards in GUI hosts**: Tools with rich widgets (`explore_flowwall`, `run_nodes`, `get_canvas_preview`, `estimate_run_cost`, `import_asset`, `confirm_asset_upload`, `list_my_assets`, `list_my_generations`, `generate_image`, `generate_video`, `export_video`, `preview_video_edit`, `get_credit_balance`) emit a **brand-new card per call**. Poll via `get_run_status`, `get_generation_status`, and `get_export_status` — they intentionally emit zero cards.
+- **Avoid double cards in GUI hosts**: Tools with rich widgets (`explore_flowwall`, `run_nodes`, `get_canvas_preview`, `estimate_run_cost`, `import_asset`, `confirm_asset_upload`, `list_my_assets`, `list_my_generations`, `generate_image`, `generate_video`, `upscale_video`, `export_video`, `preview_video_edit`, `get_credit_balance`) emit a **brand-new card per call**. Poll via `get_run_status`, `get_generation_status`, and `get_export_status` — they intentionally emit zero cards.
 
 ## 6. User-Facing Communication Hygiene
 

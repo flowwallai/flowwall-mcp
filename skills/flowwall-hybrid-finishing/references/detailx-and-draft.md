@@ -25,9 +25,12 @@ Best when iterating motion on flagship video models without burning full high-re
 
 ---
 
-## Path 3: Standalone `video_upscale` (DetailX Tiers)
+## Path 3: Standalone Video Enhancement (`upscale_video` vs. Canvas `video_upscale`)
 
 Run ONLY on approved clips or final assembled shots — never on unreviewed drafts.
+
+- **Continuing a direct `generate_video` session or upscaling one standalone video**: Call `upscale_video(generation_id=...)` or `upscale_video(video_url=...)` directly (same `model` / `resolution` / `frame_rate` / toggle options below), then poll `get_generation_status`. The output saves directly into the user's website Images/Videos page session (reusing the source video's session) without creating a throwaway canvas.
+- **Multi-shot or reusable pipelines**: Wire the source node into a canvas `video_upscale` node, call `estimate_run_cost`, then `run_nodes`.
 
 | DetailX Mode (`list_node_kinds` -> `video_upscale`) | Best For | Key Input & Control Guardrails |
 | :--- | :--- | :--- |
