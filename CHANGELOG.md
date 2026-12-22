@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.8] - 2026-12-22
+
+### Added
+- **Anti-clutter composition, framing-density routing & cross-medium visual style lookup**: Updated `flowwall-director-craft` (`SKILL.md` and `references/model-routing-by-stage.md`) with 1-hop proactive lookup for `ref:multi-style-art-direction`, `pack:contemporary-visual-style-matrix`, `ref:image-prompt-doctor`, and `ref:cover-designer` alongside `system:GPTImagePromptOptimization`, framing-matched `complexity` guidance (`low` for minimal/negative-space, `medium` for full-frame anime and environmental portraits, `high` for dense layouts), and preview-rendition / optional quality-tier step-up guidance when a user questions image sharpness.
+
 ## [0.1.7] - 2026-12-20
 
 ### Changed

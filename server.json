@@ -3,7 +3,7 @@
   "name": "io.github.flowwallai/flowwall-mcp",
   "title": "FlowWall AI",
   "description": "Visual AI video workflow canvas, DetailX 4K/60fps upscaling, audio studio, and code animation MCP.",
-  "version": "0.1.7",
+  "version": "0.1.8",
   "websiteUrl": "https://www.flowwall.ai/mcp",
   "repository": {
     "url": "https://github.com/flowwallai/flowwall-mcp",

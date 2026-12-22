@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp); optional local ffmpeg/ffprobe for Track A unattended assembly
 metadata:
   author: flowwallai
-  version: "0.1.7"
+  version: "0.1.8"
 ---
 
 # FlowWall Hybrid Finishing
@@ -20,7 +20,7 @@ Choose the finishing path that fits your delivery constraint: **local unattended
 ## Live Server Knowledge & Updates
 
 1. Query live `get_node_kind_details("video_upscale")`, `get_recipe("video_upscale_delivery")`, `get_code_animation_guide()`, `list_subtitle_styles()`, and `estimate_run_cost` before rendering; load `get_skill("ref:short-film-qc-repair")` when running delivery quality checks or minimal clip repairs.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.7`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.8`, finish your turn and ask before updating local skills.
 
 ---
 

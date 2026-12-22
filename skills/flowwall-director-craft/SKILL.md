@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.7"
+  version: "0.1.8"
 ---
 
 # FlowWall Director Craft
@@ -25,7 +25,7 @@ Design FlowWall productions like a director building a visual pipeline, not a pr
 ## Live Server Knowledge & Updates
 
 1. Always query `list_node_kinds`, `get_node_kind_details`, `get_recipe`, `list_skills(category=..., query=...)` + `get_skill(...)`, and `estimate_run_cost` at runtime instead of relying on memory.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.7`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.8`, finish your turn and ask before running `npx skills update` / `gh skill update` / `/plugin marketplace update flowwallai`.
 
 ---
 
@@ -96,7 +96,7 @@ Do NOT write scripts, storyboards, video breakdowns, character sheets, or specia
 | **Video Prompting, Action & Acting** | `system:Seedance25PromptOptimization`, `system:MiniMaxH3PromptOptimization`, `system:Kling40PromptOptimization` (general Kling 4.5/4.0), `ref:kling45-first-last-frame-studio` (Kling 4.5 first/last-frame choreography, 480P->1080P draft-to-final & boundary-frame relay), `system:Kling45ActionTensionOptimization` + `ref:kling45-action-tension` + `pack:kling45-action-tension-playbooks` (Kling 4.5 high-tension action/fight/chase/impact/ink transitions), `system:Wan30HappyWanPromptOptimization`, `ref:video-prompt-writer`, `ref:fight-scene-choreography`, `ref:micro-expression-performance`, `pack:multi-shot-rhythm-and-wording` |
 | **Ads / TVC / Product & App Launch** | `list_skills(category="ads")` (e.g. `ref:product-brief-promo-video`, `ref:minimalist-product-ad`, `ref:software-product-promo-film`, `ref:typography-product-tvc`) |
 | **Short Drama / Animation / UGC / Explainer / MV / Motion** | `list_skills(category="drama")` / `"animation"` / `"ugc"` / `"explainer"` / `"mv"` / `"motion"` |
-| **Images, E-Commerce, Posters, Anime & Wallpaper** | `list_skills(category="image")` + matching model spec (`system:GPTImagePromptOptimization`, `system:NanoBananaPromptOptimization`, `system:MiniMaxH3ImagePromptOptimization`, `system:WallpaperImageGen`, `system:WallpaperMotionGeneration`) |
+| **Images, E-Commerce, Posters, Anime & Wallpaper** | `list_skills(category="image")` + anti-clutter & cross-medium art direction (`ref:multi-style-art-direction`, `pack:contemporary-visual-style-matrix`, `ref:image-prompt-doctor`, `ref:cover-designer`) + matching model spec (`system:GPTImagePromptOptimization`, `system:NanoBananaPromptOptimization`, `system:MiniMaxH3ImagePromptOptimization`, `system:WallpaperImageGen`, `system:WallpaperMotionGeneration`) |
 
 ### Adapting In-Site `ref:*` Sensory Tool Mentions for External MCP / CLI
 
