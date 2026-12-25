@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.1.8"
+  version: "0.1.9"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.8`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.1.9`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -52,6 +52,16 @@ Always omit `x`/`y` on `add_nodes` and pass `edges` in the same call so the serv
 - Pass short, concrete, single-token `title` strings named after what the node *holds* (`style-anchor`, `hero-cat`, `shot-1`, `product-bottle`), never after its node type (`Image`, `Video`, `Image 3`) and without spaces or `|`.
 - **Mandatory read-back**: The server normalizes spaces/separators to hyphens and guarantees uniqueness. ALWAYS read `nodes[].name` from the `add_nodes` response (or `prompt_bindings` from `get_canvas`) before writing `@name` inside downstream prompts.
 - **No dangling references**: `reference_image_urls` attached directly inside a generator cannot be `@`-referenced or shared downstream. For reusable assets, create a source node via `add_nodes(kind=..., asset_url=...)` and wire it in.
+
+### Rule D — Live Browser Choreography, Build Order & Session Etiquette
+When the user has the private canvas open in their browser, FlowWall renders a live simulated Agent cursor, step-by-step node/wire animations, smart camera follow, and an active MCP control capsule at the bottom of the screen (temporarily locking out the webpage's built-in FlowAgent to prevent concurrent edits):
+- **Proactive one-line canvas shortcut link**: Every canvas read/write/run tool returns `canvas_url`. Whenever you create a new canvas or begin modifying/running an existing canvas, immediately give the user a concise one-line clickable link (for example, `👉 打开画布实时查看：<canvas_url>`) in your reply — do NOT wait until all multi-step work is already finished to share the link.
+- **Order `nodes` & `edges` upstream-to-downstream**: List `nodes` in `add_nodes` from left-column inputs/prompts to right-column generators, and include their `edges` in the same call. For large multi-stage workflows, build stage by stage (`anchors & prompts` -> `keyframes` -> `videos & audio` -> `composition`) so the user watches a clear, cinematic construction sequence rather than chaotic jumps.
+- **Never hand-guess multi-node coordinates**: Omit `x` and `y` on `add_nodes` (multi-node or wired batches always use server topological & viewport-aware auto-layout; use `move_nodes` only for deliberate post-build repositioning).
+- **Clean session handoff**: Call `get_canvas_preview(flow_id)` **once** at the end of a build/edit turn (when no run is in flight) — this hands the user their preview card AND immediately releases the live MCP canvas lock so built-in FlowAgent becomes available again.
+- **Honor user Stop & mutual exclusion immediately**:
+  - If any tool returns `code: "user_stopped_mcp_session"`, the user clicked **Stop** on the canvas UI. Immediately halt all further canvas mutations and runs in this turn, and ask the user what they would like to adjust.
+  - If any tool returns `code: "builtin_agent_busy"`, the webpage's built-in FlowAgent is currently executing on that canvas. Do not retry in a loop; tell the user and wait until the built-in task finishes or is stopped.
 
 ---
 

@@ -7,6 +7,11 @@ Keep these exact server behaviors in mind whenever building or mutating Flow can
 - **Private canvases** allow full read/write/run/publish operations.
 - **Collaborative canvases** (`access_level == "collaborative"`, authoritative state managed in live Yjs collaboration rooms) permit read-only inspection via `get_canvas` and `inspect_nodes`, and **refuse** REST/MCP document overwrites (`409 collaborative_flow_rest_write_forbidden`), template publishing (`collaborative_flow_template_publish_forbidden`), and `run_nodes` without an active client document (`422 collaborative_flow_run_document_required`).
 - **Action**: If a mutation hits a collaborative error, explain clearly and ask the user to duplicate the canvas into a private canvas first.
+- **Private Canvas Live MCP Lock & User Stop Fence**:
+  - While external MCP operates on a private canvas, the open webpage enters live MCP Agent mode (showing a simulated Agent cursor, step-by-step choreography, viewport follow, and a **Stop** button while pausing the webpage's built-in FlowAgent).
+  - **`builtin_agent_busy`**: Returned if the webpage's built-in FlowAgent is actively running on the same private canvas. Stop and ask the user to wait for or stop the built-in FlowAgent first.
+  - **`user_stopped_mcp_session`**: Returned when the user clicks **Stop** on the canvas bottom control capsule (which also cancels undispatched waiting run steps). Immediately stop issuing further mutations or runs and ask the user for their next instruction; a fresh `get_canvas` read on the user's next turn clears the fence after cooldown.
+  - **Session handoff**: Calling `get_canvas_preview(flow_id)` once when handing a finished layout back to the user (with no active run) cleanly ends the live MCP lock right away instead of waiting for the idle lease timeout.
 
 ## 2. Node Creation Capabilities & Non-Creatable UI Kinds
 
@@ -24,7 +29,7 @@ Query `list_node_kinds()` for the live catalog. Note the UI-derived node distinc
 - **`share_prompts` (default `true`)**: When 3+ newly added nodes share the exact same `prompt`, the server extracts it into one shared `text` node; up to 4 identical leaf `image` nodes with nothing downstream collapse into one `image` node with `count=N`.
   - **When building parallel reusable lanes or batch templates**, explicitly pass `share_prompts=False` so node counts and IDs stay strictly 1-to-1 with your manifest.
 - **`client_ref` replayability**: Pass a deterministic `client_ref` per node in `add_nodes` so retrying a timed-out call returns the existing node cleanly instead of duplicating nodes.
-- **Auto-layout vs. explicit coordinates**: Omit `x`/`y` for server column placement. Passing `x`/`y` pins those nodes manually (only nudged downward if overlapping neighbors) unless `auto_arrange=True` is passed.
+- **Auto-layout vs. explicit coordinates**: Always omit `x`/`y` on multi-node or wired `add_nodes` batches so server topological column placement (and live browser viewport anchoring when the canvas is open) lays out every column, sibling grid, and group frame without overlap. Explicit `x`/`y` on `add_nodes` is only honored for single standalone un-wired node drops; use `move_nodes` for exact post-build repositioning.
 - **Move grouped blocks via the group ID**: Passing a `group` node ID to `move_nodes` (or `update_nodes` with `x`/`y`) automatically translates the group frame and all its member nodes together by `(dx, dy)` while preserving internal layout (including grid groups). Never move grouped member nodes one by one when repositioning a group.
 - **`arrange_canvas` restraint**: By default `arrange_canvas(flow_id)` only tidies your recent MCP batch; pass `node_ids` (node or group IDs) for targeted tidying, or `whole_canvas=True` **only** if the user asks to rearrange the entire canvas (it moves user-placed nodes).
 

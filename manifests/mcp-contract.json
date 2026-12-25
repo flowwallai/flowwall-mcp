@@ -1,5 +1,5 @@
 {
-  "version": "0.1.8",
+  "version": "0.1.9",
   "endpoint": "https://www.flowwall.ai/api/mcp",
   "transport": "streamable-http",
   "tools": [
@@ -98,6 +98,8 @@
     "invalid_voice",
     "subtitle_style_spec_locked",
     "template_output_without_result",
-    "template_nesting_unsupported"
+    "template_nesting_unsupported",
+    "user_stopped_mcp_session",
+    "builtin_agent_busy"
   ]
 }

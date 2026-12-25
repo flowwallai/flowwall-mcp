@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.9] - 2026-12-25
+
+### Added
+- **Live private-canvas choreography, proactive shortcut link, mutual exclusion & user Stop contract**: Updated `flowwall-canvas-architect` (`SKILL.md` and `references/canvas-invariants.md`) and `manifests/mcp-contract.json` (`user_stopped_mcp_session`, `builtin_agent_busy`) with proactive one-line `canvas_url` shortcut sharing when operating a private canvas, upstream-to-downstream node/edge ordering rules for live simulated Agent cursor choreography, viewport-anchored multi-node auto-layout (`x`/`y` omitted on batches), `get_canvas_preview` handoff lock release, built-in FlowAgent mutual exclusion handling, and immediate halt behavior when the user clicks **Stop** on the canvas.
+
 ## [0.1.8] - 2026-12-22
 
 ### Added
