@@ -34,7 +34,7 @@ Run ONLY on approved clips or final assembled shots — never on unreviewed draf
 
 | DetailX Mode (`list_node_kinds` -> `video_upscale`) | Best For | Key Input & Control Guardrails |
 | :--- | :--- | :--- |
-| **DetailX Plus** (`detailx_plus`) | High-speed, cost-efficient mobile `720P`/`1080P` (up to `4K`) batches & low-bitrate input recovery | Supports lighting correction, flow smooth, trajectory smooth (no detailEnhance). |
+| **DetailX Plus** (`detailx_plus`) | High-speed, cost-efficient mobile `720P`/`1080P` (up to `4K`) batches & low-bitrate input recovery | Supports light correction and pixel stability (`lightCorrect`, `flowSmooth`; no `detailEnhance` or `trajectorySmooth`). |
 | **DetailX Professional** (`sr_frame_interpolation`, default) | Full-control `720P–4K` texture, skin, hair, and high-motion refinement | Supports all enhancement controls (`detailEnhance`, `lightCorrect`, `flowSmooth`, `trajectorySmooth`). |
 | **DetailX Cinema** (`detailx_cinema`) | Feature-film `4K–12K` (`4K/6K/8K/10K/12K`) depth-of-field & cinematic texture preservation | **Requires `>=1080P` (`1K`) source video** — lower-res sources are rejected. Always call `estimate_run_cost` first, especially above 4K. |
 | **Frame Interpolation** (`frame_interpolation`) | Smoother motion (`24->60fps`) when existing spatial detail is already sharp | Much cheaper than full super-resolution; skips upscaling. |
