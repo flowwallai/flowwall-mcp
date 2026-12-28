@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-12-28
+
+### Added
+- **Direct text & document ingestion into editable canvas `text` nodes**: Updated `flowwall-asset-bridge` (`SKILL.md` and `scripts/relay_upload.py`) so common text and document files (`.txt`, `.md`, `.docx`, `.pdf`, `.srt`, `.vtt`, `.json`, `.csv`, `.yaml`, `.html`, `.rtf`, `.xlsx`, `.pptx`, `.odt`, `.epub`, and source code files) can be uploaded via `request_asset_upload` + `confirm_asset_upload(flow_id=...)`, imported from direct public HTTPS URLs via `import_asset(url, flow_id=...)`, or picked via `open_upload_panel(accept="text", flow_id=...)` to convert directly into editable canvas `text` nodes (or return a staged `flowwall-text://...` URL for `add_nodes(kind="text", asset_url=...)` without polluting the media asset library).
+
 ## [0.1.9] - 2026-12-25
 
 ### Added
