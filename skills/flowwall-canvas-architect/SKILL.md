@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.2.1"
+  version: "0.2.2"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.1`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.2`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -32,6 +32,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ### Rule A — Externalize Long Prompts & Editable Briefs into `text` Nodes
 - **Hard Server Gate**: Non-`text` / non-`llm` generation nodes (`image`, `video`, `tts`, `music`, `audio_generation`, `svg_animation`) **reject** inline `prompt` strings longer than **300 characters OR 3 non-empty lines** (`prompt_text_node_required`).
 - **Best Practice**: Put any multi-sentence prompt AND all user-editable upstream creative inputs (product selling points, story synopsis, voiceover script, lyrics, SRT captions) inside dedicated `kind="text"` nodes wired to `target_handle="prompt"` (or `lyrics` / `text`) in the **same `add_nodes` call** so auto-layout places them cleanly in the preceding column.
+- **Readable Text Box Sizing**: The server automatically sizes newly created or lengthened `text` nodes to fit their content comfortably (up to `960x960`, keeping long prompts within 1–2 pages) and spaces connected/neighboring nodes cleanly. To resize existing cramped `text` cards on a canvas in one call, pass `auto_size=True` (or explicit `width`/`height` for `text` `220..960 x 150..960` and `llm` `320..960 x 256..1040`) to `update_nodes` — connected nodes and group frames automatically adjust to prevent overlap.
 - Editing or creating `text` nodes costs `0 credits`.
 
 ### Rule B — Modular Left-to-Right Zoning & Grouping
