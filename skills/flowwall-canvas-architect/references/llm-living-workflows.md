@@ -30,22 +30,37 @@ Hard output rules:
 
 ---
 
-## Pattern 2: Reference Video Breakdown -> Hierarchical Shot Compilers
+## Pattern 2 (Recommended for 2–10 Shots / Deliverables): Single Multi-Slot `llm` Brain -> Derived `text` Nodes -> Parallel Generators
 
-Best for "remake this viral ad/style with my product" workflows (`get_recipe("remake_from_reference_video")`).
+Best for multi-shot ads, viral video remakes (`get_recipe("remake_from_reference_video")`), or multi-variant scripts where **one** `llm` node analyzes upstream media/briefs and outputs **2–10** separate, human-editable `text` nodes wired to separate downstream generators.
+
+```text
+[ref-video / product-img] ──(referenceVideos/Images)──> [director-brain (llm, llmAutoTextNodes="on")]
+[brand-brief (text)]      ──(prompt)──────────────────┘   │ (export)
+                                                          ├──> [shot-1-prompt (derived text)] ──(prompt)──> [shot-1 (video)]
+                                                          ├──> [shot-2-prompt (derived text)] ──(prompt)──> [shot-2 (video)]
+                                                          └──> [voiceover-copy (derived text)] ─(prompt)──> [narration (tts)]
+```
+
+### Wiring in One `add_nodes` Call (`0 credits`)
+- Option A (pre-named fixed slots — cleanest for templates): include `kind="text"` nodes with descriptive titles (`shot-1-prompt`, `shot-2-prompt`, `voiceover-copy`) and wire `edges=[{source:"#0", source_handle:"export", target:"#1"}, ...]`, then wire each text node's `output` to its downstream generator's `prompt`.
+- Option B (auto-inserted slots): wire `{source:"#0", source_handle:"export", target:"#video1", target_handle:"prompt"}` directly — the server automatically inserts a named derived `text` node in between, enables `llmAutoTextNodes="on"`, and returns it in `inserted_nodes`.
+- Option C (0-slot auto-creation): create the `llm` node with `controls={"llmAutoTextNodes": "on"}` and no pre-wired export slots; on first run the model creates 0–10 derived `text` nodes automatically, which then lock in as fixed slots on subsequent reruns.
+- **Why this beats direct `llm.output` fan-out**: Commentary and creative notes stay inside `director-brain.outputText`, each derived `text` node holds ONLY its own pure deliverable, custom titles and downstream links persist on rerun, and `disconnect_nodes` / `delete_nodes` cleanly detaches any slot back into a plain `text` node without losing text.
+
+---
+
+## Pattern 3: Hierarchical Shot Compilers (Only When Exceeding 10 Slots or Needing Separate Specialist Models)
+
+If a large project needs **more than 10** independent prompt outputs or distinct specialist models/skills per branch, layer `1 Upstream Planner LLM -> N Per-Shot LLMs -> N Shot Generators`:
 
 ```text
 [ref-video (asset_url)] ──(referenceVideos)──> [director-breakdown (llm, video-capable)]
-[user-product (asset_url)] ───────────────────────────┼──> [compiler-shot-1 (llm)] ──(prompt)──> [shot-1 (video)]
-[brand-brief (text)]       ───────────────────────────┴──> [compiler-shot-2 (llm)] ──(prompt)──> [shot-2 (video)]
+[user-product (asset_url)] ───────────────────────────┼──> [compiler-shot-1 (llm, llmAutoTextNodes="off")] ──(output->prompt)──> [shot-1 (video)]
+[brand-brief (text)]       ───────────────────────────┴──> [compiler-shot-2 (llm, llmAutoTextNodes="off")] ──(output->prompt)──> [shot-2 (video)]
 ```
 
-### Why Two LLM Layers Are Required
-- `director-breakdown` watches `@ref-video` (MUST pick an `llm` model whose `inputs` include `referenceVideos`) and outputs a structured multi-shot plan (pacing, shot scale, camera moves, transitions, and voiceover beat).
-- You NEVER wire `director-breakdown` directly into multiple `video.prompt` handles — every video node would receive the whole multi-shot document!
-- Instead, each downstream `compiler-shot-N` (`llm`) receives `director-breakdown` + `user-product` + `brand-brief` and compiles **strictly Shot N's pure prompt** in 1-to-1 pairing with `shot-N`.
-
-### Meta-Prompt Template for `compiler-shot-N`
+### Meta-Prompt Template for Direct 1-to-1 `compiler-shot-N` (`llmAutoTextNodes="off"`)
 ```text
 Read the multi-shot breakdown and extract ONLY Shot 1. Rewrite it for our connected @user-product and @style-anchor.
 
@@ -58,12 +73,13 @@ Hard rules:
 
 ---
 
-## Pattern 3: Mandatory Output Inspection Gate
+## Pattern 4: Mandatory Output Inspection Gate
 
 Before triggering downstream image or video generation after an `llm` step finishes:
-1. Call `read_node_output(flow_id, llm_node_id)` (follow `next_offset` until `complete == true`).
-2. Verify three things:
-   - No wrapper clutter (`"Here is your prompt:"`, `"```"`, `"Shot 1:"`),
+1. Check `derived_text_nodes` returned by `get_run_status`, `get_canvas`, `inspect_nodes`, or `read_node_output(flow_id, llm_node_id)`.
+2. Call `read_node_output(flow_id, node_id)` (follow `next_offset` until `complete == true`) on the `llm` node **and each derived `text` node** feeding downstream generation.
+3. Verify three things:
+   - No wrapper clutter (`"Here is your prompt:"`, `"```"`, `"Shot 1:"`) inside the text feeding a generator,
    - Exact `@name` tokens match `prompt_bindings` on the downstream target node,
    - Zero contradictory visual descriptions fighting the wired reference image.
-3. If an `llm` prompt compiler misbehaves, refine the `llm` node's instruction once via `update_nodes` and re-run only that `llm` node (`scope="current"`), saving video generation credits.
+4. If a derived text slot needs a quick wording tweak, edit it directly via `update_nodes` (`0 credits`) or turn on `llmChat="on"` and run the `llm` node with a targeted follow-up (manual edits to derived text nodes are automatically synced to the LLM on the next chat turn).

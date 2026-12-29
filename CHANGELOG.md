@@ -4,6 +4,11 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.3] - 2026-12-29
+
+### Added
+- **Multi-slot LLM derived text outputs (`export` port + `controls.llmAutoTextNodes`)**: Updated `flowwall-canvas-architect` (`SKILL.md`, `references/llm-living-workflows.md`, and `references/canvas-invariants.md`) and `manifests/mcp-contract.json` (`llm_text_export_limit`) for single-LLM multi-slot workflows. A single `llm` node can now output up to 10 standalone derived `text` nodes via `source_handle="export"` (binding pre-created named `text` nodes, auto-inserting derived `text` nodes when targeting downstream `prompt` handles, or auto-creating them on first run when 0 slots exist), automatically applying content-fitted card sizing and non-overlapping sibling layout (1–3 stacked in one column, 4–10 packed in a tidy multi-column grid avoiding obstacles), exposing `derived_text_nodes` / `export_source` across `get_canvas`, `inspect_nodes`, `get_run_status`, and `read_node_output`, and keeping `llm.output` available for direct 1-to-1 text wiring.
+
 ## [0.2.2] - 2026-12-29
 
 ### Added

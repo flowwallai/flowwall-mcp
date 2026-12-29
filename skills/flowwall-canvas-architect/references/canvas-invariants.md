@@ -42,6 +42,12 @@ Query `list_node_kinds()` for the live catalog. Note the UI-derived node distinc
 - **`text` vs. `llm` vs. `subtitle` text updates**:
   - Update `text` nodes via `output_text` or `prompt`.
   - Never set `output_text` on `llm` nodes (run them) or `subtitle` nodes (fix recognized wording with `subtitle_cues` to preserve timestamps, or connect a `text` node to `subtitle` for exact user-authored SRT).
+- **LLM derived text slots (`export` handle + `controls.llmAutoTextNodes`)**:
+  - Each `llm` node has two output handles: `output` (the node's own `outputText`) and `export` (connects up to **10** derived `text` nodes).
+  - Wiring `llm.export -> text` binds that `text` node as a fixed output slot (`node.export_source`) and turns `llmAutoTextNodes="on"`; wiring `llm.export -> generator.prompt` auto-inserts a named derived `text` node in between (returned in `inserted_nodes`).
+  - Auto-created derived `text` nodes follow the shared canvas sizing and sibling auto-layout engine: explicit content-fitted dimensions (preventing vertical overflow), 200px column gap, 96px gap between cards, 1–3 stacked in one column, and 4–10 automatically packed into a tidy multi-column grid (2×2 / 3×2 / 4×2 / 3×3 / 4×3) avoiding existing canvas obstacles (manually dragged nodes keep their user-chosen position).
+  - `get_canvas`, `inspect_nodes`, `get_run_status`, and `read_node_output` expose `derived_text_nodes` on `llm` nodes and `node.export_source` on derived `text` nodes.
+  - Calling `disconnect_nodes` on an export edge or `delete_nodes` on the source `llm` automatically detaches `node.export_source` on surviving derived `text` nodes while preserving their text.
 
 ## 5. Non-Executing Tools & Card Deduplication
 

@@ -1,11 +1,11 @@
 ---
 name: flowwall-canvas-architect
-description: Architect readable, reusable visual Flow canvases on FlowWall MCP with clean column zoning, externalized text prompt nodes, strict @name handles, and living 1-to-1 LLM prompt-compiler workflows. Use when creating, structuring, inspecting, editing, or troubleshooting Flow canvases. Do NOT use for quick throwaway one-shot image/video calls without canvas persistence, direct multi-SKU CSV batch orchestration (pair with flowwall-batch-factory), local file upload/compression (flowwall-asset-bridge), or final video/FFmpeg finishing (flowwall-hybrid-finishing).
+description: Architect readable, reusable visual Flow canvases on FlowWall MCP with clean column zoning, externalized text prompt nodes, strict @name handles, and living LLM workflows (multi-slot derived text outputs via export or 1-to-1 prompt compilers). Use when creating, structuring, inspecting, editing, or troubleshooting Flow canvases. Do NOT use for quick throwaway one-shot image/video calls without canvas persistence, direct multi-SKU CSV batch orchestration (pair with flowwall-batch-factory), local file upload/compression (flowwall-asset-bridge), or final video/FFmpeg finishing (flowwall-hybrid-finishing).
 license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.2`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.3`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -70,13 +70,18 @@ When the user has the private canvas open in their browser, FlowWall renders a l
 
 A static canvas (`text` -> `video`) only renders one hardcoded prompt. A **living workflow** puts canvas `llm` nodes in the graph so swapping an input image, video, or 2-line brief automatically generates fresh, calibrated downstream prompts even when the canvas is saved as a template or edited later in the browser.
 
-### Core Pattern: `Upstream Input / Media -> 1-to-1 Pure Prompt Compiler LLM -> Generator`
-1. **Multimodal Source Recognition**: Wire user product photos (`referenceImages`) or reference videos (`referenceVideos` — verify video support on the chosen `llm` via `get_node_kind_details("llm", model)` first) alongside a short brief `text` node into an upstream `llm` node to extract visual attributes, pacing, or shot breakdowns.
-2. **Strict 1-to-1 Prompt Compiler Rule**: Because an `llm` node feeds its raw `outputText` verbatim into a connected generator's `prompt` handle:
-   - Each prompt-authoring `llm` feeding a generator MUST be **1-to-1** with that single generator.
-   - Never wire one multi-shot breakdown `llm` directly into multiple `video` `prompt` handles. Instead, use the **Hierarchical Brain Topology**: `1 Upstream Planner/Analyzer LLM -> N Per-Shot 1-to-1 Compiler LLMs -> N Shot Generators` (or inspect the planner output via `read_node_output` and populate per-shot `text` nodes during one-off builds).
-   - Every prompt-compiler `llm` MUST explicitly instruct: *"Output ONLY the final generation prompt text. No greetings, no Markdown headings, no bullet labels, no commentary. Bind wired inputs using these exact tokens: @hero, @style."*
-3. **Read Before Spending Downstream**: After running `llm` nodes (`run_nodes`), inspect their full un-truncated output with `read_node_output(flow_id, llm_node_id)` until `complete == true` before triggering expensive downstream `image`/`video` runs.
+### Two Output Ports on Canvas `llm` Nodes
+1. **Multi-Slot Derived Text Outputs (`export` port + `controls.llmAutoTextNodes="on"`, up to 10 slots)**:
+   - One `llm` node can output **1–10 independent derived `text` nodes** on the right, keeping commentary/explanations in `llm.outputText` while each clean deliverable (script, per-shot prompt, voiceover copy) lands in its own editable `text` node wired to its own downstream generator.
+   - **Pre-wired fixed slots (best for reusable workflows & templates)**: Create named `kind="text"` nodes and wire `{source: "#llm", source_handle: "export", target: "#text"}` (then `#text -> generator.prompt`) — OR wire `{source: "#llm", source_handle: "export", target: "#generator", target_handle: "prompt"}` to let the server auto-insert a derived `text` node in between (both automatically enable `llmAutoTextNodes="on"` and return `inserted_nodes`). Re-running updates those fixed slots in place while preserving custom titles and downstream wiring.
+   - **0-slot auto-creation**: Run an `llm` node with `llmAutoTextNodes="on"` and 0 connected export slots to let the model decide how many text nodes (0–10) to create on the first run; once created, those canvas nodes become fixed slots for subsequent reruns. Auto-created derived text nodes automatically fit their card size to their content and follow the server's shared sibling layout rules (200px right of the `llm`, 96px spacing, 1–3 in one vertical column, 4–10 in a compact multi-column grid such as 2×2 / 3×2 / 4×2 / 3×3 / 4×3 with obstacle avoidance).
+   - **Chat-mode editing (`llmChat="on"`)**: Full content of all derived text nodes stays in conversation context, manual user edits on derived text nodes sync into the next turn, and partial slot updates or adding new slots (up to 10) are supported.
+2. **Direct 1-to-1 Pure Prompt Compiler (`output` port + `controls.llmAutoTextNodes="off"`)**:
+   - Feeds `llm.outputText` verbatim into ONE connected generator's `prompt` handle with zero extra text boxes.
+   - Never wire `llm.output` with a multi-shot breakdown directly into multiple `video` `prompt` handles — use the `export` multi-slot pattern above for 2–10 deliverables (or a Hierarchical Brain Topology when exceeding 10 slots).
+   - Every direct 1-to-1 prompt-compiler `llm` MUST explicitly instruct: *"Output ONLY the final generation prompt text. No greetings, no Markdown headings, no bullet labels, no commentary. Bind wired inputs using these exact tokens: @hero, @style."*
+3. **Multimodal Source Recognition**: Wire user product photos (`referenceImages`) or reference videos (`referenceVideos` — verify video support on the chosen `llm` via `get_node_kind_details("llm", model)` first) alongside a short brief `text` node into the `llm` node to extract visual attributes, pacing, or shot breakdowns.
+4. **Read Before Spending Downstream**: After running `llm` nodes (`run_nodes`), inspect `derived_text_nodes` in `get_run_status` / `get_canvas` / `read_node_output(flow_id, llm_node_id)`, and read the full un-truncated text of the `llm` and each derived `text` node via `read_node_output` until `complete == true` before triggering downstream `image`/`video` runs.
 
 ---
 
