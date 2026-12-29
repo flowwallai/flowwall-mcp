@@ -1,5 +1,5 @@
 {
-  "version": "0.2.0",
+  "version": "0.2.1",
   "endpoint": "https://www.flowwall.ai/api/mcp",
   "transport": "streamable-http",
   "tools": [
@@ -23,6 +23,7 @@
     "get_canvas",
     "inspect_nodes",
     "get_canvas_preview",
+    "finish_canvas_session",
     "add_nodes",
     "update_nodes",
     "connect_nodes",

@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.2.0"
+  version: "0.2.1"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.0`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.1`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -58,7 +58,7 @@ When the user has the private canvas open in their browser, FlowWall renders a l
 - **Proactive one-line canvas shortcut link**: Every canvas read/write/run tool returns `canvas_url`. Whenever you create a new canvas or begin modifying/running an existing canvas, immediately give the user a concise one-line clickable link (for example, `👉 打开画布实时查看：<canvas_url>`) in your reply — do NOT wait until all multi-step work is already finished to share the link.
 - **Order `nodes` & `edges` upstream-to-downstream**: List `nodes` in `add_nodes` from left-column inputs/prompts to right-column generators, and include their `edges` in the same call. For large multi-stage workflows, build stage by stage (`anchors & prompts` -> `keyframes` -> `videos & audio` -> `composition`) so the user watches a clear, cinematic construction sequence rather than chaotic jumps.
 - **Never hand-guess multi-node coordinates**: Omit `x` and `y` on `add_nodes` (multi-node or wired batches always use server topological & viewport-aware auto-layout; use `move_nodes` only for deliberate post-build repositioning).
-- **Clean session handoff**: Call `get_canvas_preview(flow_id)` **once** at the end of a build/edit turn (when no run is in flight) — this hands the user their preview card AND immediately releases the live MCP canvas lock so built-in FlowAgent becomes available again.
+- **Clean session handoff**: Keep the live MCP session active across the whole turn (including reads, planning, auxiliary tool lookups, and `get_canvas_preview`). Once **all** canvas work for the current user turn is finished and right before sending your final reply, call `finish_canvas_session(flow_id)` **once** (0 credits, no chat card) so the webpage cleanly exits live MCP control mode and restores built-in FlowAgent immediately. Do not call it between intermediate steps.
 - **Honor user Stop & mutual exclusion immediately**:
   - If any tool returns `code: "user_stopped_mcp_session"`, the user clicked **Stop** on the canvas UI. Immediately halt all further canvas mutations and runs in this turn, and ask the user what they would like to adjust.
   - If any tool returns `code: "builtin_agent_busy"`, the webpage's built-in FlowAgent is currently executing on that canvas. Do not retry in a loop; tell the user and wait until the built-in task finishes or is stopped.

@@ -11,7 +11,7 @@ Keep these exact server behaviors in mind whenever building or mutating Flow can
   - While external MCP operates on a private canvas, the open webpage enters live MCP Agent mode (showing a simulated Agent cursor, step-by-step choreography, viewport follow, and a **Stop** button while pausing the webpage's built-in FlowAgent).
   - **`builtin_agent_busy`**: Returned if the webpage's built-in FlowAgent is actively running on the same private canvas. Stop and ask the user to wait for or stop the built-in FlowAgent first.
   - **`user_stopped_mcp_session`**: Returned when the user clicks **Stop** on the canvas bottom control capsule (which also cancels undispatched waiting run steps). Immediately stop issuing further mutations or runs and ask the user for their next instruction; a fresh `get_canvas` read on the user's next turn clears the fence after cooldown.
-  - **Session handoff**: Calling `get_canvas_preview(flow_id)` once when handing a finished layout back to the user (with no active run) cleanly ends the live MCP lock right away instead of waiting for the idle lease timeout.
+  - **Session handoff**: The live MCP session stays active across the entire turn (including reads, auxiliary skill/model/voice/asset calls, and `get_canvas_preview`). Call `finish_canvas_session(flow_id)` once (0 credits, emits no chat card) right before sending your final reply when all canvas work for the turn is done, so the webpage immediately releases the live MCP lock instead of waiting for the idle timeout.
 
 ## 2. Node Creation Capabilities & Non-Creatable UI Kinds
 
