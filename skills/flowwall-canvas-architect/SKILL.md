@@ -5,7 +5,7 @@ license: MIT
 compatibility: Requires FlowWall Remote MCP (https://www.flowwall.ai/api/mcp)
 metadata:
   author: flowwallai
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # FlowWall Canvas Architect
@@ -23,7 +23,7 @@ Build FlowWall graphs that human creators can immediately read, edit in the brow
 ## Live Server Knowledge & Updates
 
 1. Discover live node types, controls (`list_node_kinds`, `get_node_kind_details`), and non-trivial wiring patterns (`get_recipe`) before calling `add_nodes`.
-2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.3`, finish your turn and ask before updating local skills.
+2. *(Local installs only)* If an MCP response announces a newer `recommended_skills_version` than `0.2.4`, finish your turn and ask before updating local skills.
 
 ---
 
@@ -66,15 +66,24 @@ When the user has the private canvas open in their browser, FlowWall renders a l
 
 ---
 
-## 2. Living Workflows with Canvas `llm` Nodes
+## 2. Living Workflows with Canvas `llm` Nodes (Stage-Decomposed)
 
-A static canvas (`text` -> `video`) only renders one hardcoded prompt. A **living workflow** puts canvas `llm` nodes in the graph so swapping an input image, video, or 2-line brief automatically generates fresh, calibrated downstream prompts even when the canvas is saved as a template or edited later in the browser.
+A static canvas (`text` -> `video`) only renders one hardcoded prompt. A **living workflow** decomposes creative production into **stage-focused canvas `llm` nodes** — each assigned ONE stage skill via `controls.llmSkill` (check `get_node_kind_details("llm")` for the live 5-stage catalog) — so swapping an upstream brief, product photo, or downstream generator model cleanly reruns only the affected stage:
+
+1. **Assign ONE Stage Skill per `llm` Node (5 Creative Stages)**:
+   - **Stage 1 — Story & Script (`story_script`)**: `DramaScriptPlanner`, `NarrativeCopyScript`, `ScriptHumanizer`, `VisualArtDirection`
+   - **Stage 2 — Genre Storyboard (`storyboard`, all enforce 0.1s dynamic pacing)**: `DramaStoryboard`, `CommercialAdStoryboard`, `AnimeMvStoryboard`, `ExplainerUgcStoryboard`, `GridKeyframeStoryboard`
+   - **Stage 3 — Directing & Performance (`directing`)**: `ShotLanguageUpgrade`, `ActionChoreography`, `MicroExpressionDirection`
+   - **Stage 4 — Breakdown & Assets (`analysis`)**: `VideoShotBreakdown`, `VideoDeconstructionReport`, `VideoAnalysis`, `ScriptAssetExtraction`
+   - **Stage 5 — Prompt Conversion (`prompt_compile`, auto-adapts to wired downstream models)**: `VideoPromptCompile`, `ImagePromptCompile`, `AudioPromptCompile` — automatically traces wired downstream generators (1–2 hops) and injects the exact target model/mode syntax rules at runtime, stripping human storyboard commentary and binding `@names`.
+   - Keep each `llm` node's `prompt` concise (task goal, duration/aspect constraints, what to preserve) — let `controls.llmSkill` carry the craft rules instead of duplicating long meta-prompts. Skip intermediate script/storyboard stages for simple single-shot requests.
 
 ### Two Output Ports on Canvas `llm` Nodes
 1. **Multi-Slot Derived Text Outputs (`export` port + `controls.llmAutoTextNodes="on"`, up to 10 slots)**:
    - One `llm` node can output **1–10 independent derived `text` nodes** on the right, keeping commentary/explanations in `llm.outputText` while each clean deliverable (script, per-shot prompt, voiceover copy) lands in its own editable `text` node wired to its own downstream generator.
-   - **Pre-wired fixed slots (best for reusable workflows & templates)**: Create named `kind="text"` nodes and wire `{source: "#llm", source_handle: "export", target: "#text"}` (then `#text -> generator.prompt`) — OR wire `{source: "#llm", source_handle: "export", target: "#generator", target_handle: "prompt"}` to let the server auto-insert a derived `text` node in between (both automatically enable `llmAutoTextNodes="on"` and return `inserted_nodes`). Re-running updates those fixed slots in place while preserving custom titles and downstream wiring.
-   - **0-slot auto-creation**: Run an `llm` node with `llmAutoTextNodes="on"` and 0 connected export slots to let the model decide how many text nodes (0–10) to create on the first run; once created, those canvas nodes become fixed slots for subsequent reruns. Auto-created derived text nodes automatically fit their card size to their content and follow the server's shared sibling layout rules (200px right of the `llm`, 96px spacing, 1–3 in one vertical column, 4–10 in a compact multi-column grid such as 2×2 / 3×2 / 4×2 / 3×3 / 4×3 with obstacle avoidance).
+   - **Pre-wired fixed slots (best for reusable workflows, templates, and dense multi-row canvases)**: Create named `kind="text"` nodes and wire `{source: "#llm", source_handle: "export", target: "#text"}` (then `#text -> generator.prompt`) — OR wire `{source: "#llm", source_handle: "export", target: "#generator", target_handle: "prompt"}` to let the server auto-insert a derived `text` node in between (both automatically enable `llmAutoTextNodes="on"` and return `inserted_nodes`). Re-running updates those fixed slots in place while preserving custom titles, parent group membership, and downstream wiring.
+   - **0-slot auto-creation**: Run an `llm` node with `llmAutoTextNodes="on"` and 0 connected export slots to let the model decide how many text nodes (0–10) to create on the first run; once created, those canvas nodes become fixed slots for subsequent reruns. On multi-row or dense canvases, call `arrange_canvas` (and `group_nodes` if needed) right after 0-slot auto-creation completes so newly inserted cards stay neatly grouped next to their source `llm` instead of drifting below unrelated workflow rows.
+   - **Stage-first slot sizing & wave pacing**: For dense multi-shot stories (e.g. a 30s 14–18 shot drama), run the storyboard `llm` first, read its natural scene/generation groups via `read_node_output`, and wire `VideoPromptCompile` slots + downstream video units aligned to those real scene boundaries (typically **3–6 cuts / 5–12s per unit**, <= 8 cuts per 15s clip) rather than blindly slicing mid-shot at 15.0s. Prefer fast, reliable high-instruction LLM tiers from `get_node_kind_details("llm")` over slow deep-reasoning tiers in parallel multi-stage pipelines, and pace concurrent LLM runs in tidy waves (<= 3–4 LLM nodes per wave).
    - **Chat-mode editing (`llmChat="on"`)**: Full content of all derived text nodes stays in conversation context, manual user edits on derived text nodes sync into the next turn, and partial slot updates or adding new slots (up to 10) are supported.
 2. **Direct 1-to-1 Pure Prompt Compiler (`output` port + `controls.llmAutoTextNodes="off"`)**:
    - Feeds `llm.outputText` verbatim into ONE connected generator's `prompt` handle with zero extra text boxes.

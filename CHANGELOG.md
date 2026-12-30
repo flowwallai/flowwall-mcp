@@ -4,6 +4,12 @@ All notable changes to `flowwallai/flowwall-mcp` are documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.4] - 2026-12-30
+
+### Added & Changed
+- **5-stage canvas `llm` workflow decomposition, 0.1s dynamic storyboard pacing, and downstream-aware prompt compilation**: Updated `flowwall-canvas-architect` (`SKILL.md` and `references/llm-living-workflows.md`) to match FlowWall's 5-stage canvas `llm` skill catalog (`story_script` -> `storyboard` -> `directing` -> `analysis` -> `prompt_compile`, 19 skills total), where genre storyboard and directing skills enforce 0.1s dynamic pacing (no mechanical equal-length cuts) and unified prompt compilers (`VideoPromptCompile`, `ImagePromptCompile`, `AudioPromptCompile`) automatically inspect wired downstream models/modes 1–2 hops ahead at runtime.
+- **Field-tested living-workflow ergonomics & inspection gates**: Added stage-first slot sizing guidance for dense multi-shot stories (run storyboard first, align compiler slots and video units to natural 3–6 cut / 5–12s scene boundaries), derived text slot layout hygiene (pre-wire named slots on dense multi-row canvases or call `arrange_canvas` after 0-slot auto-creation), fast LLM tiering and wave pacing, and expanded Pattern 5's mandatory 5-point output inspection gate before triggering downstream media generation.
+
 ## [0.2.3] - 2026-12-29
 
 ### Added
