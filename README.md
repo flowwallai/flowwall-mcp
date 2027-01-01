@@ -33,7 +33,7 @@
 
 This official repository provides:
 1. **Hosted Remote MCP Server** (`https://www.flowwall.ai/api/mcp`) over Streamable HTTP with interactive OAuth 2.1 or scoped Bearer API keys (`fwk_...`).
-2. **Six Active Agent Skills** following the open [`agentskills.io`](https://agentskills.io/) specification (`skills/`), compatible with **Claude Code**, **Antigravity**, **OpenAI Codex**, **Cursor**, **OpenClaw**, and `gh skill`.
+2. **Six Active Agent Skills** following the open [`agentskills.io`](https://agentskills.io/) specification (`skills/`), compatible with **Claude Code**, **Antigravity**, **DeepSeek Harness**, **OpenAI Codex**, **Cursor**, **OpenClaw**, and `gh skill`.
 
 ---
 
@@ -73,6 +73,7 @@ https://www.flowwall.ai/api/mcp
 Client-specific guides:
 [Claude Code](clients/claude-code.md) &middot;
 [Antigravity](clients/antigravity.md) &middot;
+[DeepSeek Harness](clients/deepseek-harness.md) &middot;
 [OpenAI Codex](clients/codex.md) &middot;
 [Cursor](clients/cursor.md) &middot;
 [Cline (`llms-install.md`)](llms-install.md) &middot;
